@@ -84,9 +84,6 @@ export const es = {
     emailLabel: "Correo electrónico",
     emailSubmit: "Enviar enlace de acceso",
     verifySent: "Revisa tu correo: te enviamos un enlace para entrar.",
-    demoNotice: "Modo demo: el inicio de sesión está desactivado.",
-    demoEnter: "Entrar a la app",
-    demoBadge: "Modo demo",
   },
   common: {
     save: "Guardar",

@@ -10,7 +10,13 @@ import { t, TRANSACTION_TYPES } from "@/lib";
 const KEYS = ["from", "to", "type", "categoryId", "groupId", "min", "max", "q"] as const;
 
 /** RF-05: los filtros se escriben en la URL; el servidor los valida y consulta. */
-export function TransactionFilters({ categories, groups }: { categories: CategoryDTO[]; groups: CategoryGroupDTO[] }) {
+export function TransactionFilters({
+  categories,
+  groups,
+}: {
+  categories: CategoryDTO[];
+  groups: CategoryGroupDTO[];
+}) {
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
@@ -31,15 +37,24 @@ export function TransactionFilters({ categories, groups }: { categories: Categor
 
   return (
     // key: re-monta con los valores de la URL al navegar atrás/adelante.
-    <form key={searchParams.toString()} onSubmit={apply} className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4" aria-busy={pending}>
-      <Field label="Desde">{(p) => <Input {...p} type="date" name="from" defaultValue={get("from")} />}</Field>
+    <form
+      key={searchParams.toString()}
+      onSubmit={apply}
+      className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4"
+      aria-busy={pending}
+    >
+      <Field label="Desde">
+        {(p) => <Input {...p} type="date" name="from" defaultValue={get("from")} />}
+      </Field>
       <Field label="Hasta">{(p) => <Input {...p} type="date" name="to" defaultValue={get("to")} />}</Field>
       <Field label={t.categories.type}>
         {(p) => (
           <Select {...p} name="type" defaultValue={get("type")}>
             <option value="">Todos</option>
             {TRANSACTION_TYPES.map((type) => (
-              <option key={type} value={type}>{t.type[type]}</option>
+              <option key={type} value={type}>
+                {t.type[type]}
+              </option>
             ))}
           </Select>
         )}
@@ -49,7 +64,9 @@ export function TransactionFilters({ categories, groups }: { categories: Categor
           <Select {...p} name="categoryId" defaultValue={get("categoryId")}>
             <option value="">Todas</option>
             {categories.map((c) => (
-              <option key={c.id} value={c.id}>{c.name}</option>
+              <option key={c.id} value={c.id}>
+                {c.name}
+              </option>
             ))}
           </Select>
         )}
@@ -59,17 +76,29 @@ export function TransactionFilters({ categories, groups }: { categories: Categor
           <Select {...p} name="groupId" defaultValue={get("groupId")}>
             <option value="">Todos</option>
             {groups.map((g) => (
-              <option key={g.id} value={g.id}>{g.name}</option>
+              <option key={g.id} value={g.id}>
+                {g.name}
+              </option>
             ))}
           </Select>
         )}
       </Field>
-      <Field label="Monto mínimo">{(p) => <Input {...p} name="min" inputMode="decimal" defaultValue={get("min")} />}</Field>
-      <Field label="Monto máximo">{(p) => <Input {...p} name="max" inputMode="decimal" defaultValue={get("max")} />}</Field>
+      <Field label="Monto mínimo">
+        {(p) => <Input {...p} name="min" inputMode="decimal" defaultValue={get("min")} />}
+      </Field>
+      <Field label="Monto máximo">
+        {(p) => <Input {...p} name="max" inputMode="decimal" defaultValue={get("max")} />}
+      </Field>
       <Field label="Buscar">{(p) => <Input {...p} type="search" name="q" defaultValue={get("q")} />}</Field>
       <div className="flex gap-2 sm:col-span-2 lg:col-span-4">
-        <Button type="submit" variant="secondary" disabled={pending}>Filtrar</Button>
-        <Button variant="ghost" disabled={pending} onClick={() => startTransition(() => router.replace(pathname))}>
+        <Button type="submit" variant="secondary" disabled={pending}>
+          Filtrar
+        </Button>
+        <Button
+          variant="ghost"
+          disabled={pending}
+          onClick={() => startTransition(() => router.replace(pathname))}
+        >
           Limpiar
         </Button>
       </div>

@@ -52,7 +52,9 @@ export function CategoryForm({ groups }: { groups: CategoryGroupDTO[] }) {
         <Button type="submit" disabled={pending}>
           {pending ? t.common.saving : t.categories.new}
         </Button>
-        {state.status !== "idle" && state.message && <FormMessage status={state.status} message={state.message} />}
+        {state.status !== "idle" && state.message && (
+          <FormMessage status={state.status} message={state.message} />
+        )}
       </div>
     </form>
   );

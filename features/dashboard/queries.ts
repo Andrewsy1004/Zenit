@@ -2,13 +2,10 @@ import "server-only";
 
 import { cacheLife, cacheTag } from "next/cache";
 
-import { cacheTags, toMonthKey } from "@/lib";
-import { mockDb, requireUser } from "@/lib/server";
-// BASE DE DATOS: descomentar al conectar Neon (y borrar `mockDb` y `toMonthKey` de los imports de arriba).
-// import { fromIsoDate, type TransactionType } from "@/lib";
-// import { db } from "@/lib/server";
+import { cacheTags, fromIsoDate } from "@/lib";
+import { db, requireUser } from "@/lib/server";
 
-import type { CategoryTotal, MonthTypeTotal, TypeTotal } from "./domain";
+import { bucketByMonth, type CategoryTotal, type MonthTypeTotal, type TypeTotal } from "./domain";
 import type { DashboardPeriod } from "./schemas";
 
 export type DashboardRaw = {
@@ -35,7 +32,7 @@ export async function getDashboardData(period: Pick<DashboardPeriod, "from" | "t
   return getDashboardDataByUser(user.id, period.from, period.to, today);
 }
 
-// Agregaciones en SQL; la combinación (grupos, series, acumulado) en domain.ts.
+// Agregaciones con Prisma (groupBy); la combinación (grupos, series, acumulado) en domain.ts.
 async function getDashboardDataByUser(
   userId: string,
   from: string,
@@ -47,77 +44,39 @@ async function getDashboardDataByUser(
   cacheTag(cacheTags.transactions(userId), cacheTags.categories(userId));
   cacheLife("hours");
 
-  // MODO DEMO: mismas agregaciones, calculadas en memoria.
-  const own = mockDb.transactions.filter((tx) => tx.userId === userId);
-  const inRange = own.filter((tx) => tx.date >= from && tx.date <= to);
+  const range = { gte: fromIsoDate(from), lte: fromIsoDate(to) };
 
-  const sumBy = <K extends string>(rows: typeof own, key: (tx: (typeof own)[number]) => K) => {
-    const map = new Map<K, number>();
-    for (const tx of rows) map.set(key(tx), (map.get(key(tx)) ?? 0) + tx.amount);
-    return map;
-  };
-
-  const grouped = [...sumBy(inRange, (tx) => `${tx.categoryId}|${tx.type}`)].map(([key, total]) => {
-    const [categoryId, type] = key.split("|") as [string, TypeTotal["type"]];
-    return { categoryId, type, _sum: { amount: total } };
-  });
-  const byMonth: MonthTypeTotal[] = [...sumBy(inRange, (tx) => `${toMonthKey(tx.date)}|${tx.type}`)]
-    .map(([key, total]) => {
-      const [month, type] = key.split("|") as [string, TypeTotal["type"]];
-      return { month, type, total };
-    })
-    .sort((a, b) => a.month.localeCompare(b.month));
-  const openingRows = [...sumBy(own.filter((tx) => tx.date < from), (tx) => tx.type)].map(([type, total]) => ({
-    type,
-    _sum: { amount: total },
-  }));
+  const [grouped, byMonthRows, openingRows] = await Promise.all([
+    db.transaction.groupBy({
+      by: ["categoryId", "type"],
+      where: { userId, date: range },
+      _sum: { amount: true },
+    }),
+    db.transaction.groupBy({
+      by: ["date", "type"],
+      where: { userId, date: range },
+      _sum: { amount: true },
+    }),
+    db.transaction.groupBy({
+      by: ["type"],
+      where: { userId, date: { lt: range.gte } },
+      _sum: { amount: true },
+    }),
+  ]);
   const prev = previousMonthToDate(today);
-  const previousRows = [
-    ...sumBy(
-      own.filter((tx) => tx.date >= prev.from && tx.date <= prev.to),
-      (tx) => tx.type,
-    ),
-  ].map(([type, total]) => ({ type, _sum: { amount: total } }));
-  const groupNames = new Map(mockDb.groups.map((g) => [g.id, g.name]));
-  const categories = mockDb.categories
-    .filter((c) => c.userId === userId)
-    .map((c) => ({ ...c, group: c.groupId ? { name: groupNames.get(c.groupId) ?? "" } : null }));
+  const previousRows = await db.transaction.groupBy({
+    by: ["type"],
+    where: { userId, date: { gte: fromIsoDate(prev.from), lte: fromIsoDate(prev.to) } },
+    _sum: { amount: true },
+  });
+  const byMonth = bucketByMonth(
+    byMonthRows.map((row) => ({ date: row.date, type: row.type, total: Number(row._sum.amount ?? 0) })),
+  );
 
-  // BASE DE DATOS:
-  // const range = { gte: fromIsoDate(from), lte: fromIsoDate(to) };
-  //
-  // const [grouped, byMonthRows, openingRows] = await Promise.all([
-  //   db.transaction.groupBy({
-  //     by: ["categoryId", "type"],
-  //     where: { userId, date: range },
-  //     _sum: { amount: true },
-  //   }),
-  //   db.$queryRaw<{ month: string; type: TransactionType; total: bigint }[]>`
-  //     SELECT to_char(date_trunc('month', "date"), 'YYYY-MM') AS month,
-  //            "type"::text AS type,
-  //            SUM("amount")::bigint AS total
-  //     FROM "Transaction"
-  //     WHERE "userId" = ${userId} AND "date" BETWEEN ${range.gte} AND ${range.lte}
-  //     GROUP BY 1, 2
-  //     ORDER BY 1`,
-  //   db.transaction.groupBy({
-  //     by: ["type"],
-  //     where: { userId, date: { lt: range.gte } },
-  //     _sum: { amount: true },
-  //   }),
-  // ]);
-  // const prev = previousMonthToDate(today);
-  // const previousRows = await db.transaction.groupBy({
-  //   by: ["type"],
-  //   where: { userId, date: { gte: fromIsoDate(prev.from), lte: fromIsoDate(prev.to) } },
-  //   _sum: { amount: true },
-  // });
-  // const byMonth = byMonthRows.map((row) => ({ month: row.month, type: row.type, total: Number(row.total) }));
-  //
-  // const categories = await db.category.findMany({
-  //   where: { userId, id: { in: grouped.map((g) => g.categoryId) } },
-  //   select: { id: true, name: true, color: true, groupId: true, group: { select: { name: true } } },
-  // });
+  const categories = await db.category.findMany({
+    where: { userId, id: { in: grouped.map((g) => g.categoryId) } },
+    select: { id: true, name: true, color: true, groupId: true, group: { select: { name: true } } },
+  });
 
   const categoryById = new Map(categories.map((c) => [c.id, c]));
 

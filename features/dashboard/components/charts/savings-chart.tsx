@@ -9,7 +9,8 @@ import type { MonthPoint } from "../../domain";
 import { ChartCard, LegendItem } from "./chart-card";
 import { baseOptions, useChartPalette } from "./theme";
 
-const pct = (value: number) => new Intl.NumberFormat("es-CO", { style: "percent", maximumFractionDigits: 0 }).format(value);
+const pct = (value: number) =>
+  new Intl.NumberFormat("es-CO", { style: "percent", maximumFractionDigits: 0 }).format(value);
 
 /** Ahorro neto por mes: azul si ahorraste, rojo si gastaste más de lo que entró. */
 export function SavingsChart({ series }: { series: MonthPoint[] }) {

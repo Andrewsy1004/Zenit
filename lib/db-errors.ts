@@ -8,5 +8,4 @@ function hasCode(error: unknown, code: string): boolean {
 export const isUniqueViolation = (error: unknown) => hasCode(error, "P2002");
 
 /** Violación de llave foránea (p. ej. borrar una categoría con movimientos). */
-export const isForeignKeyViolation = (error: unknown) =>
-  hasCode(error, "P2003") || hasCode(error, "P2014");
+export const isForeignKeyViolation = (error: unknown) => hasCode(error, "P2003") || hasCode(error, "P2014");

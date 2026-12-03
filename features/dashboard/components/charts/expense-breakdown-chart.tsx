@@ -54,7 +54,11 @@ export function ExpenseBreakdownChart({ slices, title }: { slices: Slice[]; titl
       title={title}
       table={{
         headers: [t.categories.name, t.dashboard.charts.total, t.dashboard.charts.share],
-        rows: slices.map((s) => [s.label, formatMoney(s.total), pct(visibleTotal ? s.total / visibleTotal : 0)]),
+        rows: slices.map((s) => [
+          s.label,
+          formatMoney(s.total),
+          pct(visibleTotal ? s.total / visibleTotal : 0),
+        ]),
       }}
     >
       <div className="grid items-center gap-6 sm:grid-cols-[minmax(0,220px)_1fr]">
@@ -95,14 +99,14 @@ export function ExpenseBreakdownChart({ slices, title }: { slices: Slice[]; titl
             }}
           />
           <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center px-8 text-center">
-            <span className="line-clamp-1 text-xs text-muted">
+            <span className="text-muted line-clamp-1 text-xs">
               {centerIndex !== null ? slices[centerIndex].label : t.dashboard.charts.total}
             </span>
             <span className="text-base font-semibold tabular-nums">
               {formatMoney(centerIndex !== null ? slices[centerIndex].total : visibleTotal)}
             </span>
             {centerIndex !== null && (
-              <span className="text-xs text-muted">{pct(slices[centerIndex].total / visibleTotal)}</span>
+              <span className="text-muted text-xs">{pct(slices[centerIndex].total / visibleTotal)}</span>
             )}
           </div>
         </div>
@@ -121,22 +125,28 @@ export function ExpenseBreakdownChart({ slices, title }: { slices: Slice[]; titl
                   aria-pressed={!isHidden}
                   className={cn(
                     "grid w-full grid-cols-[auto_1fr_auto] items-center gap-x-2 rounded-md px-2 py-1.5 text-left",
-                    "hover:bg-background focus-visible:outline-2 focus-visible:outline-ring",
+                    "hover:bg-background focus-visible:outline-ring focus-visible:outline-2",
                     isHidden && "opacity-40",
                   )}
                 >
-                  <span aria-hidden className="size-2.5 rounded-full" style={{ backgroundColor: slice.color }} />
+                  <span
+                    aria-hidden
+                    className="size-2.5 rounded-full"
+                    style={{ backgroundColor: slice.color }}
+                  />
                   <span className={cn("truncate", isHidden && "line-through")}>{slice.label}</span>
                   <span className="tabular-nums">{formatMoney(slice.total)}</span>
                   <span />
                   {/* Barra de proporción: lectura rápida sin depender del ángulo de la dona. */}
-                  <span className="mt-1 h-1 overflow-hidden rounded-full bg-border">
+                  <span className="bg-border mt-1 h-1 overflow-hidden rounded-full">
                     <span
                       className="block h-full rounded-full transition-[width]"
                       style={{ width: `${share * 100}%`, backgroundColor: slice.color }}
                     />
                   </span>
-                  <span className="text-right text-xs text-muted tabular-nums">{isHidden ? "—" : pct(share)}</span>
+                  <span className="text-muted text-right text-xs tabular-nums">
+                    {isHidden ? "—" : pct(share)}
+                  </span>
                 </button>
               </li>
             );

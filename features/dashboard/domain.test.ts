@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  bucketByMonth,
   breakdown,
   cumulativeBalance,
   foldSlices,
@@ -14,10 +15,42 @@ import {
 import { parseDashboardPeriod } from "./schemas";
 
 const rows: CategoryTotal[] = [
-  { categoryId: "rent", name: "Arriendo", color: "#f00", groupId: "home", groupName: "Hogar", type: "EXPENSE", total: 1000 },
-  { categoryId: "power", name: "Servicios", color: "#0f0", groupId: "home", groupName: "Hogar", type: "EXPENSE", total: 300 },
-  { categoryId: "food", name: "Comida", color: "#00f", groupId: null, groupName: null, type: "EXPENSE", total: 500 },
-  { categoryId: "salary", name: "Salario", color: "#0ff", groupId: null, groupName: null, type: "INCOME", total: 5000 },
+  {
+    categoryId: "rent",
+    name: "Arriendo",
+    color: "#f00",
+    groupId: "home",
+    groupName: "Hogar",
+    type: "EXPENSE",
+    total: 1000,
+  },
+  {
+    categoryId: "power",
+    name: "Servicios",
+    color: "#0f0",
+    groupId: "home",
+    groupName: "Hogar",
+    type: "EXPENSE",
+    total: 300,
+  },
+  {
+    categoryId: "food",
+    name: "Comida",
+    color: "#00f",
+    groupId: null,
+    groupName: null,
+    type: "EXPENSE",
+    total: 500,
+  },
+  {
+    categoryId: "salary",
+    name: "Salario",
+    color: "#0ff",
+    groupId: null,
+    groupName: null,
+    type: "INCOME",
+    total: 5000,
+  },
 ];
 
 describe("summarize", () => {
@@ -74,7 +107,12 @@ describe("parseDashboardPeriod", () => {
   const today = new Date(Date.UTC(2026, 11, 2));
 
   it("por defecto: últimos 6 meses incluido el actual", () => {
-    expect(parseDashboardPeriod({}, today)).toEqual({ from: "2026-07-01", to: "2026-12-31", by: "category", months: 6 });
+    expect(parseDashboardPeriod({}, today)).toEqual({
+      from: "2026-07-01",
+      to: "2026-12-31",
+      by: "category",
+      months: 6,
+    });
   });
 
   it("ignora valores inválidos e intercambia rangos invertidos", () => {
@@ -135,7 +173,12 @@ describe("monthClose", () => {
 
   it("periodo pasado: usa el último mes sin proyección", () => {
     const close = monthClose(series, "2027-03-01")!;
-    expect(close).toMatchObject({ month: "2026-12", isCurrent: false, projectedExpense: null, daysElapsed: 31 });
+    expect(close).toMatchObject({
+      month: "2026-12",
+      isCurrent: false,
+      projectedExpense: null,
+      daysElapsed: 31,
+    });
     expect(close.expenseChange).toBeCloseTo(-0.625);
   });
 
@@ -154,5 +197,19 @@ describe("foldSlices", () => {
       ["Otros", 6],
     ]);
     expect(foldSlices(slices, 5, "Otros")).toHaveLength(5);
+  });
+});
+
+describe("bucketByMonth", () => {
+  it("suma por mes y tipo, ordenado por mes", () => {
+    const result = bucketByMonth([
+      { date: new Date("2026-02-10T00:00:00Z"), type: "EXPENSE", total: 50 },
+      { date: new Date("2026-01-05T00:00:00Z"), type: "INCOME", total: 100 },
+      { date: new Date("2026-02-20T00:00:00Z"), type: "EXPENSE", total: 25 },
+    ]);
+    expect(result).toEqual([
+      { month: "2026-01", type: "INCOME", total: 100 },
+      { month: "2026-02", type: "EXPENSE", total: 75 },
+    ]);
   });
 });

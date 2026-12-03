@@ -47,9 +47,7 @@ export function monthsBetween(from: string, to: string): string[] {
 }
 
 export function formatDate(value: string, locale = "es-CO"): string {
-  return new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeZone: "UTC" }).format(
-    fromIsoDate(value),
-  );
+  return new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeZone: "UTC" }).format(fromIsoDate(value));
 }
 
 /** "2026-07" -> "jul de 2026"; con `short` -> "jul 26" (ejes de gráficos). */
@@ -57,7 +55,9 @@ export function formatMonth(monthKey: string, options: { short?: boolean } = {},
   const [y, m] = monthKey.split("-").map(Number);
   const date = new Date(Date.UTC(y, m - 1, 1));
   if (options.short) {
-    const month = new Intl.DateTimeFormat(locale, { month: "short", timeZone: "UTC" }).format(date).replace(".", "");
+    const month = new Intl.DateTimeFormat(locale, { month: "short", timeZone: "UTC" })
+      .format(date)
+      .replace(".", "");
     return `${month} ${String(y).slice(2)}`;
   }
   return new Intl.DateTimeFormat(locale, { month: "short", year: "numeric", timeZone: "UTC" })

@@ -25,7 +25,9 @@ export function GroupForm() {
         <Button type="submit" variant="secondary" disabled={pending}>
           {pending ? t.common.saving : t.categories.groups.new}
         </Button>
-        {state.status !== "idle" && state.message && <FormMessage status={state.status} message={state.message} />}
+        {state.status !== "idle" && state.message && (
+          <FormMessage status={state.status} message={state.message} />
+        )}
       </div>
     </form>
   );

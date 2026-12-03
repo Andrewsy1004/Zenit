@@ -1,5 +1,5 @@
 // API pública client-safe de lib/: se puede importar desde Server y Client Components.
-// Lo que solo corre en el servidor (db, sesión, datos demo) está en ./server.
+// Lo que solo corre en el servidor (db, sesión) está en ./server.
 export { initialActionState, validationError } from "./action-state";
 export type { ActionState } from "./action-state";
 export { cacheTags } from "./cache-tags";

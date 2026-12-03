@@ -21,7 +21,12 @@ export function CategoryRowActions({ id, archived }: { id: string; archived: boo
   return (
     <div className="flex flex-col items-end gap-1">
       <div className="flex gap-2">
-        <Button size="sm" variant="ghost" disabled={pending} onClick={() => run(() => setCategoryArchived(id, !archived))}>
+        <Button
+          size="sm"
+          variant="ghost"
+          disabled={pending}
+          onClick={() => run(() => setCategoryArchived(id, !archived))}
+        >
           {archived ? t.categories.unarchive : t.categories.archive}
         </Button>
         <Button size="sm" variant="ghost" disabled={pending} onClick={() => run(() => deleteCategory(id))}>
@@ -29,7 +34,7 @@ export function CategoryRowActions({ id, archived }: { id: string; archived: boo
         </Button>
       </div>
       {error && (
-        <p role="alert" className="text-xs text-danger">
+        <p role="alert" className="text-danger text-xs">
           {error}
         </p>
       )}

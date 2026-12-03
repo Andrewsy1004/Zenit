@@ -12,17 +12,23 @@ export function CategoryList({ categories }: { categories: CategoryDTO[] }) {
   }
 
   return (
-    <ul className="divide-y divide-border">
+    <ul className="divide-border divide-y">
       {categories.map((category) => (
         <li key={category.id} className="flex items-center justify-between gap-3 py-3">
           <div className="flex min-w-0 items-center gap-3">
-            <span aria-hidden className="size-3 shrink-0 rounded-full" style={{ backgroundColor: category.color }} />
+            <span
+              aria-hidden
+              className="size-3 shrink-0 rounded-full"
+              style={{ backgroundColor: category.color }}
+            />
             <div className="min-w-0">
               <p className="truncate font-medium">
                 {category.name}
-                {category.archived && <span className="ml-2 text-xs text-muted">({t.categories.archived})</span>}
+                {category.archived && (
+                  <span className="text-muted ml-2 text-xs">({t.categories.archived})</span>
+                )}
               </p>
-              <p className="text-xs text-muted">
+              <p className="text-muted text-xs">
                 {t.type[category.type]} · {category.groupName ?? t.categories.noGroup}
               </p>
             </div>

@@ -19,7 +19,11 @@ export function PeriodFilter({ period }: { period: DashboardPeriod }) {
     <div className="flex flex-wrap items-center justify-between gap-3">
       <Segmented
         label={t.dashboard.period}
-        items={MONTH_PRESETS.map((n) => ({ href: href({ months: n }), label: t.dashboard.months(n), active: period.months === n }))}
+        items={MONTH_PRESETS.map((n) => ({
+          href: href({ months: n }),
+          label: t.dashboard.months(n),
+          active: period.months === n,
+        }))}
       />
       <Segmented
         label={t.dashboard.charts.expenseBreakdown}
@@ -32,9 +36,15 @@ export function PeriodFilter({ period }: { period: DashboardPeriod }) {
   );
 }
 
-function Segmented({ label, items }: { label: string; items: { href: string; label: string; active: boolean }[] }) {
+function Segmented({
+  label,
+  items,
+}: {
+  label: string;
+  items: { href: string; label: string; active: boolean }[];
+}) {
   return (
-    <nav aria-label={label} className="inline-flex rounded-lg border border-border bg-surface p-0.5 text-sm">
+    <nav aria-label={label} className="border-border bg-surface inline-flex rounded-lg border p-0.5 text-sm">
       {items.map((item) => (
         <Link
           key={item.href}

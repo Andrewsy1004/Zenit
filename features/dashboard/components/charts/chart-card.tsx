@@ -20,25 +20,31 @@ export function ChartCard({ title, hint, legend, table, children, className }: P
       <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-2">
         <div>
           <CardTitle>{title}</CardTitle>
-          {hint && <p className="mt-0.5 text-xs text-muted">{hint}</p>}
+          {hint && <p className="text-muted mt-0.5 text-xs">{hint}</p>}
         </div>
         {legend}
       </div>
       <div className="mt-4">{children}</div>
       <details className="mt-3 text-sm">
-        <summary className="cursor-pointer text-xs text-muted hover:text-foreground">{t.dashboard.showTable}</summary>
+        <summary className="text-muted hover:text-foreground cursor-pointer text-xs">
+          {t.dashboard.showTable}
+        </summary>
         <div className="mt-2 overflow-x-auto">
           <table className="w-full text-left text-xs">
             <thead className="text-muted">
               <tr>
                 {table.headers.map((h, i) => (
-                  <th key={h} scope="col" className={i === 0 ? "py-1 pr-3 font-medium" : "py-1 pl-3 text-right font-medium"}>
+                  <th
+                    key={h}
+                    scope="col"
+                    className={i === 0 ? "py-1 pr-3 font-medium" : "py-1 pl-3 text-right font-medium"}
+                  >
                     {h}
                   </th>
                 ))}
               </tr>
             </thead>
-            <tbody className="divide-y divide-border">
+            <tbody className="divide-border divide-y">
               {table.rows.map((row) => (
                 <tr key={String(row[0])}>
                   {row.map((cell, i) => (
@@ -58,7 +64,7 @@ export function ChartCard({ title, hint, legend, table, children, className }: P
 
 export function LegendItem({ color, label }: { color: string; label: string }) {
   return (
-    <span className="inline-flex items-center gap-1.5 text-xs text-muted">
+    <span className="text-muted inline-flex items-center gap-1.5 text-xs">
       <span aria-hidden className="size-2.5 rounded-sm" style={{ backgroundColor: color }} />
       {label}
     </span>

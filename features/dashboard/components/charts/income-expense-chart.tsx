@@ -33,7 +33,12 @@ export function IncomeExpenseChart({ series }: { series: MonthPoint[] }) {
       }
       table={{
         headers: [t.dashboard.month, t.dashboard.income, t.dashboard.expense, t.dashboard.savings],
-        rows: series.map((s) => [formatMonth(s.month), formatMoney(s.income), formatMoney(s.expense), formatMoney(s.balance)]),
+        rows: series.map((s) => [
+          formatMonth(s.month),
+          formatMoney(s.income),
+          formatMoney(s.expense),
+          formatMoney(s.balance),
+        ]),
       }}
     >
       <div className="h-64 sm:h-72">

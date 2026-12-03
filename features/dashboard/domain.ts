@@ -17,7 +17,20 @@ export type CategoryTotal = {
 
 export type MonthTypeTotal = { month: string; type: TransactionType; total: number };
 
-export type Slice = { key: string; label: string; color: string; total: number };
+/** Agrupa filas por día y tipo en totales por mes (YYYY-MM) y tipo, ordenados por mes. */
+export function bucketByMonth(rows: { date: Date; type: TransactionType; total: number }[]): MonthTypeTotal[] {
+  const totals = new Map<string, MonthTypeTotal>();
+  for (const row of rows) {
+    const month = row.date.toISOString().slice(0, 7);
+    const key = `${month}|${row.type}`;
+    const entry = totals.get(key);
+    if (entry) entry.total += row.total;
+    else totals.set(key, { month, type: row.type, total: row.total });
+  }
+  return [...totals.values()].sort((a, b) => a.month.localeCompare(b.month));
+}
+
+export type Slice ={ key: string; label: string; color: string; total: number };
 
 export type MonthPoint = { month: string; income: number; expense: number; balance: number };
 
@@ -158,7 +171,12 @@ export function monthClose(
     projectedSavings:
       projectedExpense === null || projectedIncome === null ? null : projectedIncome - projectedExpense,
     previous: prevPoint
-      ? { month: prevPoint.month, income: prevPoint.income, expense: prevPoint.expense, savings: prevPoint.balance }
+      ? {
+          month: prevPoint.month,
+          income: prevPoint.income,
+          expense: prevPoint.expense,
+          savings: prevPoint.balance,
+        }
       : null,
     expenseChange,
   };
@@ -169,5 +187,8 @@ export function foldSlices(slices: Slice[], max: number, otherLabel: string): Sl
   if (slices.length <= max) return slices;
   const head = slices.slice(0, max - 1);
   const rest = slices.slice(max - 1);
-  return [...head, { key: "__other__", label: otherLabel, color: "#94a3b8", total: rest.reduce((s, x) => s + x.total, 0) }];
+  return [
+    ...head,
+    { key: "__other__", label: otherLabel, color: "#94a3b8", total: rest.reduce((s, x) => s + x.total, 0) },
+  ];
 }

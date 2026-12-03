@@ -29,7 +29,12 @@ export function TransactionForm({ categories, today }: Props) {
     <form ref={formRef} action={action} className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3" noValidate>
       <Field label={t.categories.type} errors={errors?.type}>
         {(p) => (
-          <Select {...p} name="type" value={type} onChange={(e) => setType(e.target.value as TransactionType)}>
+          <Select
+            {...p}
+            name="type"
+            value={type}
+            onChange={(e) => setType(e.target.value as TransactionType)}
+          >
             {TRANSACTION_TYPES.map((value) => (
               <option key={value} value={value}>
                 {t.type[value]}
