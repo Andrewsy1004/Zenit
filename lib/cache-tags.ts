@@ -1,0 +1,5 @@
+// Tags de caché por usuario. Solo ids estables (los tags se guardan en texto plano).
+export const cacheTags = {
+  categories: (userId: string) => `categories:${userId}`,
+  transactions: (userId: string) => `transactions:${userId}`,
+} as const;
