@@ -1,7 +1,7 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 
-import { t } from "@/lib";
+import { t, themeInitScript } from "@/lib";
 
 import "./globals.css";
 
@@ -20,11 +20,28 @@ export const metadata: Metadata = {
   description: t.app.tagline,
 };
 
+// viewportFit "cover" habilita env(safe-area-inset-*) para la barra inferior en iOS.
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
+};
+
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="es" className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}>
+    // suppressHydrationWarning: el script de tema agrega data-* a <html> antes de hidratar.
+    <html
+      lang="es"
+      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
+      suppressHydrationWarning
+    >
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
+      </head>
       {/* Extensiones del navegador (ej. ColorZilla) inyectan atributos en <body> antes de hidratar. */}
-      <body className="flex min-h-full flex-col font-sans" suppressHydrationWarning>{children}</body>
+      <body className="flex min-h-full flex-col font-sans" suppressHydrationWarning>
+        {children}
+      </body>
     </html>
   );
 }

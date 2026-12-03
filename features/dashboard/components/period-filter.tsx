@@ -16,7 +16,7 @@ export function PeriodFilter({ period }: { period: DashboardPeriod }) {
   };
 
   return (
-    <div className="flex flex-wrap items-center justify-between gap-3">
+    <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
       <Segmented
         label={t.dashboard.period}
         items={MONTH_PRESETS.map((n) => ({
@@ -44,7 +44,10 @@ function Segmented({
   items: { href: string; label: string; active: boolean }[];
 }) {
   return (
-    <nav aria-label={label} className="border-border bg-surface inline-flex rounded-lg border p-0.5 text-sm">
+    <nav
+      aria-label={label}
+      className="border-border bg-surface flex rounded-lg border p-0.5 text-sm sm:inline-flex"
+    >
       {items.map((item) => (
         <Link
           key={item.href}
@@ -52,7 +55,7 @@ function Segmented({
           scroll={false}
           aria-current={item.active ? "page" : undefined}
           className={cn(
-            "rounded-md px-3 py-1.5 transition",
+            "flex-1 rounded-md px-3 py-2 text-center whitespace-nowrap transition sm:flex-none sm:py-1.5",
             item.active ? "bg-primary text-primary-foreground" : "text-muted hover:text-foreground",
           )}
         >

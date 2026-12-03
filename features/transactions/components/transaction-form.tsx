@@ -67,7 +67,7 @@ export function TransactionForm({ categories, today }: Props) {
         {(p) => <Input {...p} name="description" maxLength={140} autoComplete="off" />}
       </Field>
       <div className="flex items-end gap-3">
-        <Button type="submit" disabled={pending}>
+        <Button type="submit" disabled={pending} className="w-full sm:w-auto">
           {pending ? t.common.saving : t.transactions.new}
         </Button>
       </div>

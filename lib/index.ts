@@ -26,5 +26,19 @@ export {
   parseMoneyInput,
   toMajorUnits,
 } from "./money";
+export {
+  ACCENTS,
+  applyTheme,
+  DEFAULT_THEME,
+  parseTheme,
+  readStoredTheme,
+  saveTheme,
+  THEME_CHANGE_EVENT,
+  THEME_MODES,
+  THEME_STORAGE_KEY,
+  themeInitScript,
+  TONES,
+} from "./theme";
+export type { Accent, ThemeMode, ThemePrefs, Tone } from "./theme";
 export { TRANSACTION_TYPES } from "./transaction-type";
 export type { TransactionType } from "./transaction-type";

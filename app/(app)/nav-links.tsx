@@ -34,6 +34,13 @@ const ICONS: Record<string, ReactElement> = {
       <path d="M17 20V4m0 0-3 3m3-3 3 3" />
     </svg>
   ),
+  "/metas": (
+    <svg {...iconProps}>
+      <circle cx="12" cy="12" r="9" />
+      <circle cx="12" cy="12" r="5" />
+      <circle cx="12" cy="12" r="1" />
+    </svg>
+  ),
   "/categorias": (
     <svg {...iconProps}>
       <path d="M3 12V4a1 1 0 0 1 1-1h8l9 9-9 9-9-9Z" />
@@ -42,12 +49,18 @@ const ICONS: Record<string, ReactElement> = {
   ),
 };
 
-export function NavLinks({ items }: { items: readonly NavItem[] }) {
+function useIsActive() {
   const pathname = usePathname();
+  return (href: string) => pathname === href || pathname.startsWith(`${href}/`);
+}
+
+/** Pestañas en el header; solo desde `sm:`. En móvil se usa `BottomNav`. */
+export function NavLinks({ items }: { items: readonly NavItem[] }) {
+  const isActive = useIsActive();
   return (
-    <nav aria-label="Principal" className="flex h-full flex-1 items-stretch gap-1 overflow-x-auto text-sm">
+    <nav aria-label="Principal" className="hidden h-full flex-1 items-stretch gap-1 text-sm sm:flex">
       {items.map((item) => {
-        const active = pathname === item.href || pathname.startsWith(`${item.href}/`);
+        const active = isActive(item.href);
         return (
           <Link
             key={item.href}
@@ -71,6 +84,39 @@ export function NavLinks({ items }: { items: readonly NavItem[] }) {
           </Link>
         );
       })}
+    </nav>
+  );
+}
+
+/** Barra inferior fija para móvil (oculta desde `sm:`). */
+export function BottomNav({ items }: { items: readonly NavItem[] }) {
+  const isActive = useIsActive();
+  return (
+    <nav
+      aria-label="Principal"
+      className="border-border bg-surface/90 fixed inset-x-0 bottom-0 z-20 border-t pb-[env(safe-area-inset-bottom)] backdrop-blur sm:hidden"
+    >
+      <ul className="grid auto-cols-fr grid-flow-col">
+        {items.map((item) => {
+          const active = isActive(item.href);
+          return (
+            <li key={item.href}>
+              <Link
+                href={item.href}
+                aria-current={active ? "page" : undefined}
+                className={cn(
+                  "flex h-16 flex-col items-center justify-center gap-1 text-xs font-medium transition [&>svg]:size-5",
+                  "focus-visible:outline-ring focus-visible:outline-2 focus-visible:-outline-offset-2",
+                  active ? "text-primary" : "text-muted",
+                )}
+              >
+                {ICONS[item.href]}
+                <span>{item.label}</span>
+              </Link>
+            </li>
+          );
+        })}
+      </ul>
     </nav>
   );
 }

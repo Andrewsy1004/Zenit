@@ -1,6 +1,7 @@
 import Link from "next/link";
 
 import { signOut } from "@/auth";
+import { ThemeModeSwitch } from "@/components/theme";
 import { Avatar } from "@/components/ui";
 import { t } from "@/lib";
 import { requireUser } from "@/lib/server";
@@ -26,7 +27,7 @@ export async function UserMenu() {
         </>
       }
     >
-      <div className="border-border bg-surface absolute right-0 z-20 mt-2 w-64 overflow-hidden rounded-(--radius-card) border shadow-lg">
+      <div className="border-border bg-surface absolute right-0 z-20 mt-2 w-[min(16rem,calc(100vw-2rem))] overflow-hidden rounded-(--radius-card) border shadow-lg">
         <div className="flex items-center gap-3 p-4">
           <Avatar name={user.name} email={user.email} image={user.image} size={40} />
           <div className="min-w-0">
@@ -34,9 +35,15 @@ export async function UserMenu() {
             {user.name && <p className="text-muted truncate text-xs">{user.email}</p>}
           </div>
         </div>
+        <div className="border-border border-t px-3 py-3">
+          <ThemeModeSwitch />
+        </div>
         <div className="border-border border-t p-1 text-sm">
           <Link href="/perfil" className="hover:bg-background block rounded-md px-3 py-2">
             {t.nav.profile}
+          </Link>
+          <Link href="/perfil#apariencia" className="hover:bg-background block rounded-md px-3 py-2">
+            Apariencia
           </Link>
           <form action={signOutAction}>
             <button

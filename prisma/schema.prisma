@@ -28,11 +28,13 @@ model User {
   createdAt     DateTime  @default(now())
   updatedAt     DateTime  @updatedAt
 
-  accounts     Account[]
-  sessions     Session[]
-  groups       CategoryGroup[]
-  categories   Category[]
-  transactions Transaction[]
+  accounts      Account[]
+  sessions      Session[]
+  groups        CategoryGroup[]
+  categories    Category[]
+  transactions  Transaction[]
+  goals         Goal[]
+  contributions GoalContribution[]
 }
 
 model Account {
@@ -128,4 +130,41 @@ model Transaction {
 
   @@index([userId, date])
   @@index([userId, categoryId])
+}
+
+// Meta de ahorro: monto objetivo entre dos fechas; el progreso es la suma de aportes.
+model Goal {
+  id           String   @id @default(cuid())
+  userId       String
+  name         String
+  description  String?
+  targetAmount BigInt
+  startDate    DateTime @db.Date
+  targetDate   DateTime @db.Date
+  color        String   @default("#4f46e5")
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  user          User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+  contributions GoalContribution[]
+
+  @@unique([userId, name])
+  @@index([userId, targetDate])
+}
+
+// Aporte a una meta. Positivo = abono, negativo = retiro.
+model GoalContribution {
+  id        String   @id @default(cuid())
+  userId    String
+  goalId    String
+  amount    BigInt
+  date      DateTime @db.Date
+  note      String?
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  goal Goal @relation(fields: [goalId], references: [id], onDelete: Cascade)
+
+  @@index([goalId, date])
+  @@index([userId])
 }

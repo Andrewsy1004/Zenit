@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 
+import { ThemeSettings } from "@/components/theme";
 import { Avatar, Card, Skeleton } from "@/components/ui";
 import { getProfile } from "@/features/profile/server";
 import { formatDate, t } from "@/lib";
@@ -14,6 +15,11 @@ export default function ProfilePage() {
       <Suspense fallback={<Skeleton className="h-80" />}>
         <Profile />
       </Suspense>
+      <Card id="apariencia" className="scroll-mt-20">
+        <h2 className="mb-1 text-lg font-semibold">Apariencia</h2>
+        <p className="text-muted mb-5 text-sm">Se guarda en este dispositivo y se aplica al instante.</p>
+        <ThemeSettings />
+      </Card>
     </div>
   );
 }
