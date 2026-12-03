@@ -22,7 +22,13 @@ export function LogoMark({ className }: { className?: string }) {
       <rect width="64" height="64" rx="14" fill="url(#zenit-bg)" />
       <circle cx="32" cy="22" r="13" fill="#fbbf24" opacity="0.18" />
       <circle cx="32" cy="22" r="8.5" fill="url(#zenit-sun)" />
-      <path d="M9 51 Q32 31 55 51" fill="none" stroke="url(#zenit-arc)" strokeWidth="4.5" strokeLinecap="round" />
+      <path
+        d="M9 51 Q32 31 55 51"
+        fill="none"
+        stroke="url(#zenit-arc)"
+        strokeWidth="4.5"
+        strokeLinecap="round"
+      />
     </svg>
   );
 }

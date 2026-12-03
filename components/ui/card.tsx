@@ -5,7 +5,7 @@ import { cn } from "@/lib";
 export function Card({ className, ...props }: ComponentProps<"section">) {
   return (
     <section
-      className={cn("rounded-(--radius-card) border border-border bg-surface p-4 sm:p-6", className)}
+      className={cn("border-border bg-surface rounded-(--radius-card) border p-4 sm:p-6", className)}
       {...props}
     />
   );

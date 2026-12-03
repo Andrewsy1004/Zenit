@@ -266,14 +266,22 @@ export default function ZenitScene({ className }: { className?: string }) {
         transparent: true,
         depthWrite: false,
         blending: AdditiveBlending,
-        uniforms: { uTime: { value: 0 }, uColor: { value: new Color(color) }, uIntensity: { value: intensity } },
+        uniforms: {
+          uTime: { value: 0 },
+          uColor: { value: new Color(color) },
+          uIntensity: { value: intensity },
+        },
       });
       const mesh = new Mesh(glowGeometry, material);
       mesh.scale.setScalar(size);
       sunGroup.add(mesh);
       return material;
     };
-    const glowMaterials = [makeGlow(4.2, "#fde68a", 1.0), makeGlow(9, "#fb923c", 1.1), makeGlow(20, "#6366f1", 0.55)];
+    const glowMaterials = [
+      makeGlow(4.2, "#fde68a", 1.0),
+      makeGlow(9, "#fb923c", 1.1),
+      makeGlow(20, "#6366f1", 0.55),
+    ];
 
     // Anillos orbitales de partículas alrededor del sol.
     const orbitMaterials: ShaderMaterial[] = [];
@@ -343,7 +351,10 @@ export default function ZenitScene({ className }: { className?: string }) {
     // ---------- Interacción ----------
     let scroll = 0;
     const onPointerMove = (event: PointerEvent) => {
-      pointerTarget.set((event.clientX / window.innerWidth) * 2 - 1, -((event.clientY / window.innerHeight) * 2 - 1));
+      pointerTarget.set(
+        (event.clientX / window.innerWidth) * 2 - 1,
+        -((event.clientY / window.innerHeight) * 2 - 1),
+      );
     };
     const onScroll = () => {
       scroll = Math.min(window.scrollY / Math.max(container.clientHeight, 1), 1);

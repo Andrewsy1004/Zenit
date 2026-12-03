@@ -3,7 +3,12 @@ import { Suspense } from "react";
 
 import { Card, CardTitle, Skeleton } from "@/components/ui";
 import { getCategories, getCategoryGroups } from "@/features/categories/server";
-import { parseTransactionFilters, TransactionFilters, TransactionForm, TransactionList } from "@/features/transactions";
+import {
+  parseTransactionFilters,
+  TransactionFilters,
+  TransactionForm,
+  TransactionList,
+} from "@/features/transactions";
 import { getTransactions } from "@/features/transactions/server";
 import { t, toIsoDate } from "@/lib";
 

@@ -30,12 +30,12 @@ export function Field({ label, errors, hint, children }: FieldProps) {
       </label>
       {children({ id, "aria-invalid": hasError ? true : undefined, "aria-describedby": describedBy })}
       {hint && (
-        <p id={hintId} className="text-xs text-muted">
+        <p id={hintId} className="text-muted text-xs">
           {hint}
         </p>
       )}
       {hasError && (
-        <p id={errorId} className="text-xs text-danger">
+        <p id={errorId} className="text-danger text-xs">
           {errors!.join(" ")}
         </p>
       )}

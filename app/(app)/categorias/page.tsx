@@ -17,7 +17,10 @@ export default function CategoriesPage() {
 }
 
 async function Categories() {
-  const [categories, groups] = await Promise.all([getCategories({ includeArchived: true }), getCategoryGroups()]);
+  const [categories, groups] = await Promise.all([
+    getCategories({ includeArchived: true }),
+    getCategoryGroups(),
+  ]);
 
   return (
     <div className="grid gap-6 lg:grid-cols-[2fr_1fr]">
@@ -33,8 +36,8 @@ async function Categories() {
       <Card>
         <CardTitle className="mb-4">{t.categories.groups.title}</CardTitle>
         <GroupForm />
-        <ul className="mt-4 divide-y divide-border text-sm">
-          {groups.length === 0 && <li className="py-2 text-muted">{t.categories.groups.empty}</li>}
+        <ul className="divide-border mt-4 divide-y text-sm">
+          {groups.length === 0 && <li className="text-muted py-2">{t.categories.groups.empty}</li>}
           {groups.map((group) => (
             <li key={group.id} className="py-2">
               {group.name}

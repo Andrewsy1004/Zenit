@@ -5,6 +5,7 @@ import { Logo } from "@/components/brand";
 import { Skeleton } from "@/components/ui";
 import { t } from "@/lib";
 
+import { NavLinks } from "./nav-links";
 import { UserMenu } from "./user-menu";
 
 const NAV = [
@@ -17,19 +18,14 @@ const NAV = [
 export default function AppLayout({ children }: LayoutProps<"/">) {
   return (
     <div className="flex min-h-full flex-col">
-      <header className="border-b border-border bg-surface">
-        <div className="mx-auto flex h-14 max-w-6xl items-center gap-4 px-4">
-          <Link href="/" aria-label="Zenit, inicio">
-            <Logo markClassName="size-6" />
+      <header className="border-border bg-surface/80 sticky top-0 z-10 border-b backdrop-blur">
+        <div className="mx-auto flex h-14 max-w-6xl items-center gap-2 px-4 sm:gap-4">
+          <Link href="/" aria-label="Zenit, inicio" className="flex h-full shrink-0 items-center">
+            <Logo className="text-base leading-none" markClassName="size-7" />
           </Link>
-          <nav aria-label="Principal" className="flex flex-1 gap-1 overflow-x-auto text-sm">
-            {NAV.map((item) => (
-              <Link key={item.href} href={item.href} className="rounded-md px-3 py-1.5 text-muted hover:bg-background hover:text-foreground">
-                {item.label}
-              </Link>
-            ))}
-          </nav>
-          <Suspense fallback={<Skeleton className="h-8 w-24" />}>
+          <div aria-hidden className="bg-border hidden h-6 w-px sm:block" />
+          <NavLinks items={NAV} />
+          <Suspense fallback={<Skeleton className="h-9 w-20 rounded-full" />}>
             <UserMenu />
           </Suspense>
         </div>

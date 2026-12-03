@@ -47,12 +47,18 @@ export default function LandingPage() {
           className="absolute inset-0 -z-20 bg-[radial-gradient(ellipse_at_50%_20%,rgba(251,146,60,0.25),transparent_45%),radial-gradient(ellipse_at_50%_90%,rgba(79,70,229,0.35),transparent_60%)] lg:bg-[radial-gradient(ellipse_at_65%_38%,rgba(251,146,60,0.22),transparent_40%),radial-gradient(ellipse_at_50%_90%,rgba(79,70,229,0.35),transparent_60%)]"
         />
         <HeroScene className="absolute inset-0 -z-10" />
-        <div aria-hidden className="absolute inset-x-0 bottom-0 -z-10 h-48 bg-gradient-to-t from-[#05070f] to-transparent" />
+        <div
+          aria-hidden
+          className="absolute inset-x-0 bottom-0 -z-10 h-48 bg-gradient-to-t from-[#05070f] to-transparent"
+        />
 
         <div className="mx-auto w-full max-w-6xl px-4 pt-24 pb-32 sm:px-6">
           <div className="max-w-2xl">
             <p className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-3 py-1 text-xs text-slate-300 backdrop-blur">
-              <span aria-hidden className="size-1.5 rounded-full bg-amber-400 shadow-[0_0_12px_2px_rgba(251,191,36,0.8)]" />
+              <span
+                aria-hidden
+                className="size-1.5 rounded-full bg-amber-400 shadow-[0_0_12px_2px_rgba(251,191,36,0.8)]"
+              />
               {l.eyebrow}
             </p>
             <h1 className="mt-6 text-4xl font-semibold tracking-tight text-balance sm:text-6xl">
@@ -84,14 +90,19 @@ export default function LandingPage() {
           className="absolute bottom-8 left-1/2 hidden -translate-x-1/2 flex-col items-center gap-2 text-xs text-slate-400 sm:flex"
         >
           {l.scrollHint}
-          <span aria-hidden className="h-8 w-px animate-pulse bg-gradient-to-b from-slate-400 to-transparent" />
+          <span
+            aria-hidden
+            className="h-8 w-px animate-pulse bg-gradient-to-b from-slate-400 to-transparent"
+          />
         </a>
       </section>
 
       {/* ---------- Funciones ---------- */}
       <section id="funciones" className="relative mx-auto w-full max-w-6xl scroll-mt-16 px-4 py-24 sm:px-6">
         <div className="max-w-2xl">
-          <h2 className="text-3xl font-semibold tracking-tight text-balance sm:text-4xl">{l.featuresTitle}</h2>
+          <h2 className="text-3xl font-semibold tracking-tight text-balance sm:text-4xl">
+            {l.featuresTitle}
+          </h2>
           <p className="mt-3 text-slate-400">{l.featuresSubtitle}</p>
         </div>
         <div className="mt-12 grid gap-4 sm:grid-cols-2">
@@ -105,7 +116,16 @@ export default function LandingPage() {
                 className="pointer-events-none absolute -top-24 -right-24 size-48 rounded-full bg-orange-400/10 blur-3xl transition group-hover:bg-orange-400/20"
               />
               <span className="inline-flex size-10 items-center justify-center rounded-xl border border-white/10 bg-gradient-to-br from-indigo-500/30 to-cyan-400/10 text-cyan-200">
-                <svg viewBox="0 0 24 24" aria-hidden className="size-5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                <svg
+                  viewBox="0 0 24 24"
+                  aria-hidden
+                  className="size-5"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.8"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                >
                   {ICONS[i]}
                 </svg>
               </span>
@@ -117,7 +137,10 @@ export default function LandingPage() {
       </section>
 
       {/* ---------- Cómo funciona ---------- */}
-      <section id="como-funciona" className="relative mx-auto w-full max-w-6xl scroll-mt-16 px-4 py-24 sm:px-6">
+      <section
+        id="como-funciona"
+        className="relative mx-auto w-full max-w-6xl scroll-mt-16 px-4 py-24 sm:px-6"
+      >
         <h2 className="text-3xl font-semibold tracking-tight sm:text-4xl">{l.stepsTitle}</h2>
         <ol className="mt-12 grid gap-8 sm:grid-cols-3">
           {l.steps.map((step, i) => (
@@ -137,7 +160,9 @@ export default function LandingPage() {
             aria-hidden
             className="pointer-events-none absolute -top-32 left-1/2 size-72 -translate-x-1/2 rounded-full bg-amber-300/30 blur-3xl"
           />
-          <h2 className="relative text-3xl font-semibold tracking-tight text-balance sm:text-4xl">{l.finalTitle}</h2>
+          <h2 className="relative text-3xl font-semibold tracking-tight text-balance sm:text-4xl">
+            {l.finalTitle}
+          </h2>
           <p className="relative mt-3 text-slate-300">{l.finalBody}</p>
           <Link
             href="/resumen"

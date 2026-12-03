@@ -23,7 +23,8 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="es" className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}>
-      <body className="flex min-h-full flex-col font-sans">{children}</body>
+      {/* Extensiones del navegador (ej. ColorZilla) inyectan atributos en <body> antes de hidratar. */}
+      <body className="flex min-h-full flex-col font-sans" suppressHydrationWarning>{children}</body>
     </html>
   );
 }

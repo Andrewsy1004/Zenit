@@ -10,4 +10,4 @@ export type { MockCategory, MockGroup, MockTransaction } from "./mock";
 
 // BASE DE DATOS: descomentar al conectar Neon (busca "BASE DE DATOS:" y "AUTH:" en el proyecto).
 // Comentado porque `lib/db` crea el cliente de Prisma al importarse y exige DATABASE_URL.
-// export { db } from "./db";
+export { db } from "./db";

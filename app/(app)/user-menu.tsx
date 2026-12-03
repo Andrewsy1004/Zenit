@@ -1,34 +1,53 @@
 import Link from "next/link";
 
-// AUTH: descomentar al conectar Neon.
-// import { signOut } from "@/auth";
-// import { Button } from "@/components/ui";
+import { signOut } from "@/auth";
+import { Avatar } from "@/components/ui";
 import { t } from "@/lib";
 import { requireUser } from "@/lib/server";
 
+import { UserDropdown } from "./user-dropdown";
+
 export async function UserMenu() {
   const user = await requireUser();
+  const firstName = user.name?.trim().split(/\s+/)[0] ?? user.email?.split("@")[0] ?? "";
 
-  // AUTH:
-  // async function signOutAction() {
-  //   "use server";
-  //   await signOut({ redirectTo: "/login" });
-  // }
+  async function signOutAction() {
+    "use server";
+    await signOut({ redirectTo: "/" });
+  }
 
   return (
-    // AUTH: reemplazar el <div> por este formulario.
-    // <form action={signOutAction} className="flex items-center gap-3">
-    //   <span className="hidden max-w-40 truncate text-sm text-muted sm:inline">{user.name ?? user.email}</span>
-    //   <Button type="submit" size="sm" variant="ghost">
-    //     {t.nav.signOut}
-    //   </Button>
-    // </form>
-    <div className="flex items-center gap-3">
-      <span className="rounded-full bg-primary/10 px-2.5 py-1 text-xs font-medium text-primary">{t.auth.demoBadge}</span>
-      <span className="hidden max-w-40 truncate text-sm text-muted sm:inline">{user.name ?? user.email}</span>
-      <Link href="/login" className="text-sm text-muted hover:text-foreground">
-        Login
-      </Link>
-    </div>
+    <UserDropdown
+      label={t.nav.userMenu}
+      trigger={
+        <>
+          <Avatar name={user.name} email={user.email} image={user.image} size={28} />
+          <span className="hidden max-w-24 truncate text-sm font-medium sm:inline">{firstName}</span>
+        </>
+      }
+    >
+      <div className="border-border bg-surface absolute right-0 z-20 mt-2 w-64 overflow-hidden rounded-(--radius-card) border shadow-lg">
+        <div className="flex items-center gap-3 p-4">
+          <Avatar name={user.name} email={user.email} image={user.image} size={40} />
+          <div className="min-w-0">
+            <p className="truncate text-sm font-medium">{user.name ?? user.email}</p>
+            {user.name && <p className="text-muted truncate text-xs">{user.email}</p>}
+          </div>
+        </div>
+        <div className="border-border border-t p-1 text-sm">
+          <Link href="/perfil" className="hover:bg-background block rounded-md px-3 py-2">
+            {t.nav.profile}
+          </Link>
+          <form action={signOutAction}>
+            <button
+              type="submit"
+              className="text-danger hover:bg-background w-full rounded-md px-3 py-2 text-left"
+            >
+              {t.nav.signOut}
+            </button>
+          </form>
+        </div>
+      </div>
+    </UserDropdown>
   );
 }

@@ -1,7 +1,10 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  /* config options here */
+  images: {
+    // Fotos de perfil de Google.
+    remotePatterns: [{ protocol: "https", hostname: "*.googleusercontent.com" }],
+  },
   experimental: {
     agentFeedback: true,
   },
