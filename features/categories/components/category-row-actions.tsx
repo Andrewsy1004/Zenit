@@ -19,8 +19,8 @@ export function CategoryRowActions({ id, archived }: { id: string; archived: boo
     });
 
   return (
-    <div className="flex flex-col items-end gap-1">
-      <div className="flex gap-2">
+    <div className="flex shrink-0 flex-col items-end gap-1">
+      <div className="flex gap-1 sm:gap-2">
         <Button
           size="sm"
           variant="ghost"

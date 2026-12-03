@@ -2,4 +2,5 @@
 export const cacheTags = {
   categories: (userId: string) => `categories:${userId}`,
   transactions: (userId: string) => `transactions:${userId}`,
+  goals: (userId: string) => `goals:${userId}`,
 } as const;

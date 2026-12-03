@@ -15,7 +15,8 @@ import {
   PointElement,
   Tooltip,
 } from "chart.js";
-import { useSyncExternalStore } from "react";
+
+import { useIsDark } from "@/components/theme";
 
 // Registro explícito: solo lo que usamos entra al bundle (Chart.js es tree-shakeable).
 Chart.register(
@@ -65,22 +66,9 @@ const PALETTES = {
 
 export type ChartPalette = (typeof PALETTES)[keyof typeof PALETTES];
 
-const query = "(prefers-color-scheme: dark)";
-
-function subscribe(onChange: () => void) {
-  const media = window.matchMedia(query);
-  media.addEventListener("change", onChange);
-  return () => media.removeEventListener("change", onChange);
-}
-
-/** Paleta según el tema del sistema; se actualiza en vivo al cambiarlo. */
+/** Paleta según el tema efectivo (preferencia del usuario o del sistema); se actualiza en vivo. */
 export function useChartPalette(): ChartPalette {
-  const dark = useSyncExternalStore(
-    subscribe,
-    () => window.matchMedia(query).matches,
-    () => false,
-  );
-  return dark ? PALETTES.dark : PALETTES.light;
+  return useIsDark() ? PALETTES.dark : PALETTES.light;
 }
 
 let fontApplied = false;

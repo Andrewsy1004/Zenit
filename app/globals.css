@@ -1,34 +1,107 @@
 @import "tailwindcss";
 
-/* Tokens de diseño. Tailwind v4: el tema vive en CSS (@theme), no en tailwind.config. */
+/*
+ * Tokens de diseño. Tailwind v4: el tema vive en CSS (@theme), no en tailwind.config.
+ *
+ * Apariencia configurable (ver lib/theme.ts), vía atributos en <html>:
+ *   data-theme  = light | dark   (ausente = sigue al sistema)
+ *   data-tone   = slate | zinc | stone   (neutros de fondo/superficie/texto)
+ *   data-accent = indigo | violet | blue | teal | pink | amber   (color primario)
+ * Cada token define su valor claro y oscuro; `light-dark()` elige según `color-scheme`.
+ */
+
 :root {
-  --background: #f8fafc;
-  --surface: #ffffff;
-  --foreground: #0f172a;
-  --muted: #64748b;
-  --border: #e2e8f0;
-  --primary: #4f46e5;
-  --primary-foreground: #ffffff;
-  --income: #059669;
-  --expense: #e11d48;
-  --danger: #dc2626;
-  --ring: #6366f1;
+  color-scheme: light dark;
+}
+:root[data-theme="light"] {
+  color-scheme: light;
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #020617;
-    --surface: #0f172a;
-    --foreground: #e2e8f0;
-    --muted: #94a3b8;
-    --border: #1e293b;
-    --primary: #818cf8;
-    --primary-foreground: #0f172a;
-    --income: #34d399;
-    --expense: #fb7185;
-    --danger: #f87171;
-    --ring: #818cf8;
-  }
+/* Tonos base: -l = claro, -d = oscuro. */
+:root,
+[data-tone="slate"] {
+  --bg-l: #f8fafc;
+  --bg-d: #020617;
+  --surface-l: #ffffff;
+  --surface-d: #0f172a;
+  --fg-l: #0f172a;
+  --fg-d: #e2e8f0;
+  --muted-l: #64748b;
+  --muted-d: #94a3b8;
+  --border-l: #e2e8f0;
+  --border-d: #1e293b;
+}
+[data-tone="zinc"] {
+  --bg-l: #fafafa;
+  --bg-d: #09090b;
+  --surface-l: #ffffff;
+  --surface-d: #18181b;
+  --fg-l: #18181b;
+  --fg-d: #e4e4e7;
+  --muted-l: #71717a;
+  --muted-d: #a1a1aa;
+  --border-l: #e4e4e7;
+  --border-d: #27272a;
+}
+[data-tone="stone"] {
+  --bg-l: #fafaf9;
+  --bg-d: #0c0a09;
+  --surface-l: #ffffff;
+  --surface-d: #1c1917;
+  --fg-l: #1c1917;
+  --fg-d: #e7e5e4;
+  --muted-l: #78716c;
+  --muted-d: #a8a29e;
+  --border-l: #e7e5e4;
+  --border-d: #292524;
+}
+
+/* Acentos: tono 600/700 en claro (texto blanco ≥ 4.5:1), 400 en oscuro (texto oscuro). */
+:root,
+[data-accent="indigo"] {
+  --primary-l: #4f46e5;
+  --primary-d: #818cf8;
+}
+[data-accent="violet"] {
+  --primary-l: #7c3aed;
+  --primary-d: #a78bfa;
+}
+[data-accent="blue"] {
+  --primary-l: #2563eb;
+  --primary-d: #60a5fa;
+}
+[data-accent="teal"] {
+  --primary-l: #0f766e;
+  --primary-d: #2dd4bf;
+}
+[data-accent="pink"] {
+  --primary-l: #db2777;
+  --primary-d: #f472b6;
+}
+[data-accent="amber"] {
+  --primary-l: #b45309;
+  --primary-d: #fbbf24;
+}
+
+/* Tokens finales. Se redeclaran en cada elemento con data-tone/data-accent
+   para que las vistas previas del selector muestren su propia combinación. */
+:root,
+[data-tone],
+[data-accent] {
+  --background: light-dark(var(--bg-l), var(--bg-d));
+  --surface: light-dark(var(--surface-l), var(--surface-d));
+  --foreground: light-dark(var(--fg-l), var(--fg-d));
+  --muted: light-dark(var(--muted-l), var(--muted-d));
+  --border: light-dark(var(--border-l), var(--border-d));
+  --primary: light-dark(var(--primary-l), var(--primary-d));
+  --primary-foreground: light-dark(#ffffff, #0f172a);
+  --ring: var(--primary);
+  --income: light-dark(#059669, #34d399);
+  --expense: light-dark(#e11d48, #fb7185);
+  --danger: light-dark(#dc2626, #f87171);
 }
 
 @theme inline {
@@ -48,7 +121,22 @@
   --font-mono: var(--font-geist-mono);
 }
 
+/* `dark:` de Tailwind sigue la preferencia guardada, no solo la del sistema. */
+@custom-variant dark {
+  &:where([data-theme="dark"], [data-theme="dark"] *) {
+    @slot;
+  }
+  @media (prefers-color-scheme: dark) {
+    &:where(:root:not([data-theme="light"]), :root:not([data-theme="light"]) *) {
+      @slot;
+    }
+  }
+}
+
 body {
   background: var(--background);
   color: var(--foreground);
+  transition:
+    background-color 0.2s,
+    color 0.2s;
 }

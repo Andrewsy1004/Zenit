@@ -5,12 +5,13 @@ import { Logo } from "@/components/brand";
 import { Skeleton } from "@/components/ui";
 import { t } from "@/lib";
 
-import { NavLinks } from "./nav-links";
+import { BottomNav, NavLinks } from "./nav-links";
 import { UserMenu } from "./user-menu";
 
 const NAV = [
   { href: "/resumen", label: t.nav.dashboard },
   { href: "/movimientos", label: t.nav.transactions },
+  { href: "/metas", label: t.nav.goals },
   { href: "/categorias", label: t.nav.categories },
 ] as const;
 
@@ -25,12 +26,15 @@ export default function AppLayout({ children }: LayoutProps<"/">) {
           </Link>
           <div aria-hidden className="bg-border hidden h-6 w-px sm:block" />
           <NavLinks items={NAV} />
-          <Suspense fallback={<Skeleton className="h-9 w-20 rounded-full" />}>
-            <UserMenu />
-          </Suspense>
+          <div className="ml-auto">
+            <Suspense fallback={<Skeleton className="h-9 w-20 rounded-full" />}>
+              <UserMenu />
+            </Suspense>
+          </div>
         </div>
       </header>
-      <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 sm:py-8">{children}</main>
+      <main className="mx-auto w-full max-w-6xl flex-1 px-4 pt-6 pb-24 sm:py-8">{children}</main>
+      <BottomNav items={NAV} />
     </div>
   );
 }
