@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 
 import { Card, CardTitle, Skeleton } from "@/components/ui";
-import { CategoryForm, CategoryList, GroupForm } from "@/features/categories";
+import { CategoryForm, CategoryList, GroupForm, GroupRow } from "@/features/categories";
 import { getCategories, getCategoryGroups } from "@/features/categories/server";
 import { t } from "@/lib";
 
@@ -40,7 +40,7 @@ async function Categories() {
           {groups.length === 0 && <li className="text-muted py-2">{t.categories.groups.empty}</li>}
           {groups.map((group) => (
             <li key={group.id} className="py-2">
-              {group.name}
+              <GroupRow group={group} />
             </li>
           ))}
         </ul>

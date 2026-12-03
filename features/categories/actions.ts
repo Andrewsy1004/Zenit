@@ -155,6 +155,37 @@ export async function createGroup(_prev: ActionState, formData: FormData): Promi
   return { status: "success", message: msg.groups.created };
 }
 
+export async function updateGroup(
+  id: string,
+  _prev: ActionState,
+  formData: FormData,
+): Promise<ActionState> {
+  const userId = await requireUserId();
+  const groupId = idSchema.parse(id);
+  const parsed = groupInputSchema.safeParse(Object.fromEntries(formData));
+  if (!parsed.success) return validationError(parsed.error, t.common.validationError);
+
+  try {
+    const { count } = await db.categoryGroup.updateMany({
+      where: { id: groupId, userId },
+      data: { name: parsed.data.name },
+    });
+    if (count === 0) return { status: "error", message: t.common.genericError };
+  } catch (error) {
+    if (isUniqueViolation(error)) {
+      return {
+        status: "error",
+        message: msg.groups.nameTaken,
+        fieldErrors: { name: [msg.groups.nameTaken] },
+      };
+    }
+    throw error;
+  }
+
+  invalidate(userId);
+  return { status: "success", message: msg.groups.updated };
+}
+
 /** Eliminar un grupo deja sus categorías sin grupo (onDelete: SetNull). */
 export async function deleteGroup(id: string): Promise<ActionState> {
   const userId = await requireUserId();

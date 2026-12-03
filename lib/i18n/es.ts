@@ -127,6 +127,7 @@ export const es = {
       name: "Nombre del grupo",
       empty: "Sin grupos todavía.",
       created: "Grupo creado.",
+      updated: "Grupo actualizado.",
       deleted: "Grupo eliminado. Sus categorías quedaron sin grupo.",
       nameTaken: "Ya tienes un grupo con ese nombre.",
     },
