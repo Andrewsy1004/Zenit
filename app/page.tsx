@@ -2,7 +2,7 @@ import Link from "next/link";
 import { Fragment, type ReactNode } from "react";
 
 import { Logo } from "@/components/brand";
-import { HeroScene } from "@/components/landing";
+import { HeroScene, SiteNav } from "@/components/landing";
 import { t } from "@/lib";
 
 const l = t.landing;
@@ -25,19 +25,7 @@ const ICONS: ReactNode[] = [
 export default function LandingPage() {
   return (
     <div className="relative flex flex-1 flex-col bg-[#05070f] text-slate-100">
-      <header className="absolute inset-x-0 top-0 z-20">
-        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6">
-          <Link href="/" aria-label="Zenit, inicio">
-            <Logo className="text-lg" />
-          </Link>
-          <Link
-            href="/resumen"
-            className="rounded-full border border-white/15 bg-white/5 px-4 py-1.5 text-sm font-medium backdrop-blur transition hover:bg-white/10"
-          >
-            {l.enter}
-          </Link>
-        </div>
-      </header>
+      <SiteNav />
 
       {/* ---------- Hero con Three.js ---------- */}
       <section className="relative isolate flex min-h-[100svh] items-center overflow-hidden">

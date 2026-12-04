@@ -7,6 +7,8 @@ export const es = {
   },
   landing: {
     enter: "Entrar",
+    navFeatures: "Funciones",
+    navHowItWorks: "Cómo funciona",
     eyebrow: "Finanzas personales, sin ruido",
     title: "Tus finanzas,",
     titleAccent: "vistas desde arriba.",
