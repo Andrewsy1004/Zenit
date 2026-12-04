@@ -140,3 +140,19 @@ body {
     background-color 0.2s,
     color 0.2s;
 }
+
+/* Landing: el hero arranca oculto y GSAP lo revela (components/landing/landing-motion.tsx).
+   Evita el parpadeo del HTML del servidor antes de que corra la animación de entrada. */
+@media (prefers-reduced-motion: no-preference) {
+  [data-hero-intro] {
+    visibility: hidden;
+    /* Red de seguridad: si el JS tarda o falla, el hero aparece igual a los 3 s. */
+    animation: hero-intro-fallback 0s 3s forwards;
+  }
+}
+
+@keyframes hero-intro-fallback {
+  to {
+    visibility: visible;
+  }
+}
