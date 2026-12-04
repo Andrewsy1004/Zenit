@@ -10,13 +10,24 @@ import type { TransactionDTO } from "./types";
 import { buildTransactionWhere } from "./where";
 
 const PAGE_SIZE = 200;
+/** Tope del extracto PDF: alto para cubrir rangos largos sin generar documentos inmanejables. */
+export const EXPORT_LIMIT = 5000;
 
 export async function getTransactions(filters: TransactionFilters) {
   const user = await requireUser();
-  return getTransactionsByUser(user.id, filters);
+  return getTransactionsByUser(user.id, filters, PAGE_SIZE);
 }
 
-async function getTransactionsByUser(userId: string, filters: TransactionFilters): Promise<TransactionDTO[]> {
+/** Movimientos para el extracto PDF: mismos filtros que la lista, con un tope mayor. */
+export async function getTransactionsForExport(userId: string, filters: TransactionFilters) {
+  return getTransactionsByUser(userId, filters, EXPORT_LIMIT);
+}
+
+async function getTransactionsByUser(
+  userId: string,
+  filters: TransactionFilters,
+  take: number,
+): Promise<TransactionDTO[]> {
   "use cache";
   cacheTag(cacheTags.transactions(userId));
   cacheLife("hours");
@@ -29,7 +40,7 @@ async function getTransactionsByUser(userId: string, filters: TransactionFilters
       },
     },
     orderBy: [{ date: "desc" }, { createdAt: "desc" }],
-    take: PAGE_SIZE,
+    take,
   });
 
   return rows.map((row) => ({

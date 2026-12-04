@@ -4,6 +4,7 @@ import { Suspense } from "react";
 import { Card, CardTitle, Skeleton } from "@/components/ui";
 import { getCategories, getCategoryGroups } from "@/features/categories/server";
 import {
+  DownloadPdfButton,
   parseTransactionFilters,
   TransactionFilters,
   TransactionForm,
@@ -44,6 +45,10 @@ async function Transactions({ searchParams }: Pick<PageProps<"/movimientos">, "s
         <TransactionFilters categories={categories} groups={groups} />
       </Card>
       <Card>
+        <div className="mb-4 flex items-center justify-between gap-3">
+          <CardTitle>{t.transactions.list}</CardTitle>
+          <DownloadPdfButton />
+        </div>
         <TransactionList transactions={transactions} />
       </Card>
     </>
