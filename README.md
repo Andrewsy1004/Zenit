@@ -19,4 +19,6 @@
   <img src="https://img.shields.io/badge/Three.js-r187-000000?logo=threedotjs&logoColor=white" alt="Three.js" />
   <img src="https://img.shields.io/badge/GSAP-3-0AE448?logo=greensock&logoColor=black" alt="GSAP 3" />
   <img src="https://img.shields.io/badge/React--PDF-4-EF4444?logo=react&logoColor=white" alt="React-PDF 4" />
+  <img src="https://img.shields.io/badge/dnd_kit-6-4F46E5?logo=react&logoColor=white" alt="dnd kit 6" />
 </p>
+
