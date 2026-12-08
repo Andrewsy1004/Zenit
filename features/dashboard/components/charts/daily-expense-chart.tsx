@@ -1,7 +1,6 @@
 "use client";
 
 import type { TooltipItem, TooltipModel } from "chart.js";
-import { useRouter } from "next/navigation";
 import { Bar } from "react-chartjs-2";
 
 import { formatDate, formatDay, formatMoney, formatMoneyCompact, t } from "@/lib";
@@ -11,10 +10,9 @@ import type { DailyBreakdown } from "../../domain";
 import { ChartCard, LegendItem } from "./chart-card";
 import { baseOptions, useChartPalette } from "./theme";
 
-/** Barras apiladas por día y categoría. Clic en un día: abre sus movimientos. */
+/** Barras apiladas por día y categoría. */
 export function DailyExpenseChart({ data }: { data: DailyBreakdown }) {
   const p = useChartPalette();
-  const router = useRouter();
   const base = baseOptions(p);
   const { days, series, totals } = data;
 
@@ -64,14 +62,6 @@ export function DailyExpenseChart({ data }: { data: DailyBreakdown }) {
           options={{
             ...base,
             interaction: { mode: "index", intersect: false },
-            onHover: (event, elements) => {
-              const target = event.native?.target as HTMLElement | undefined;
-              if (target) target.style.cursor = elements.length ? "pointer" : "default";
-            },
-            onClick: (_event, elements) => {
-              const day = elements[0] && days[elements[0].index];
-              if (day) router.push(`/movimientos?from=${day}&to=${day}`);
-            },
             scales: {
               x: {
                 stacked: true,

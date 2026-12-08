@@ -260,7 +260,6 @@ export const es = {
     },
     charts: {
       incomeVsExpense: "Ingresos vs gastos",
-      incomeVsExpenseHint: "Haz clic en un mes para ver sus movimientos.",
       savingsByMonth: "Ahorro por mes",
       savingsByMonthHint: "Arriba de 0: ahorraste. Abajo: gastaste más de lo que entró.",
       expenseBreakdown: "¿En qué se va el dinero?",
@@ -269,7 +268,7 @@ export const es = {
       total: "Total",
       share: "Porcentaje",
       dailyExpense: "Gasto diario",
-      dailyExpenseHint: "Últimos 30 días por categoría. Haz clic en un día para ver sus movimientos.",
+      dailyExpenseHint: "Últimos 30 días por categoría.",
       day: "Día",
       topCategory: "Mayor gasto",
     },

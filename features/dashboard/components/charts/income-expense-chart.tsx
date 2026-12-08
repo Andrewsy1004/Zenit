@@ -1,6 +1,5 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import { Bar } from "react-chartjs-2";
 
 import { formatMoney, formatMoneyCompact, formatMonth, t } from "@/lib";
@@ -10,21 +9,14 @@ import type { MonthPoint } from "../../domain";
 import { ChartCard, LegendItem } from "./chart-card";
 import { baseOptions, useChartPalette } from "./theme";
 
-const monthEnd = (month: string) => {
-  const [y, m] = month.split("-").map(Number);
-  return `${month}-${String(new Date(Date.UTC(y, m, 0)).getUTCDate()).padStart(2, "0")}`;
-};
-
-/** Barras agrupadas por mes. Clic en un mes: abre sus movimientos filtrados. */
+/** Barras agrupadas por mes. */
 export function IncomeExpenseChart({ series }: { series: MonthPoint[] }) {
   const p = useChartPalette();
-  const router = useRouter();
   const base = baseOptions(p);
 
   return (
     <ChartCard
       title={t.dashboard.charts.incomeVsExpense}
-      hint={t.dashboard.charts.incomeVsExpenseHint}
       legend={
         <div className="flex gap-3">
           <LegendItem color={p.income} label={t.dashboard.income} />
@@ -71,14 +63,6 @@ export function IncomeExpenseChart({ series }: { series: MonthPoint[] }) {
           options={{
             ...base,
             interaction: { mode: "index", intersect: false },
-            onHover: (event, elements) => {
-              const target = event.native?.target as HTMLElement | undefined;
-              if (target) target.style.cursor = elements.length ? "pointer" : "default";
-            },
-            onClick: (_event, elements) => {
-              const point = elements[0] && series[elements[0].index];
-              if (point) router.push(`/movimientos?from=${point.month}-01&to=${monthEnd(point.month)}`);
-            },
             scales: {
               x: { grid: { display: false }, border: { color: p.baseline }, ticks: { color: p.muted } },
               y: {
