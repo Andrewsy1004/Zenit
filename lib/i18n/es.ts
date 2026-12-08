@@ -268,6 +268,10 @@ export const es = {
       cumulativeBalanceHint: "Saldo al cierre de cada mes, incluido lo anterior al periodo.",
       total: "Total",
       share: "Porcentaje",
+      dailyExpense: "Gasto diario",
+      dailyExpenseHint: "Últimos 30 días por categoría. Haz clic en un día para ver sus movimientos.",
+      day: "Día",
+      topCategory: "Mayor gasto",
     },
   },
   validation: {

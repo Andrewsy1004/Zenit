@@ -51,7 +51,7 @@ export function TransactionForm({ categories, today }: Props) {
       </Field>
       <Field label={t.transactions.category} errors={errors?.categoryId}>
         {(p) => (
-          <Select {...p} name="categoryId" required key={type} defaultValue="">
+          <Select key={type} {...p} name="categoryId" required defaultValue="">
             <option value="" disabled>
               —
             </option>

@@ -18,7 +18,9 @@ export type CategoryTotal = {
 export type MonthTypeTotal = { month: string; type: TransactionType; total: number };
 
 /** Agrupa filas por día y tipo en totales por mes (YYYY-MM) y tipo, ordenados por mes. */
-export function bucketByMonth(rows: { date: Date; type: TransactionType; total: number }[]): MonthTypeTotal[] {
+export function bucketByMonth(
+  rows: { date: Date; type: TransactionType; total: number }[],
+): MonthTypeTotal[] {
   const totals = new Map<string, MonthTypeTotal>();
   for (const row of rows) {
     const month = row.date.toISOString().slice(0, 7);
@@ -30,7 +32,7 @@ export function bucketByMonth(rows: { date: Date; type: TransactionType; total: 
   return [...totals.values()].sort((a, b) => a.month.localeCompare(b.month));
 }
 
-export type Slice ={ key: string; label: string; color: string; total: number };
+export type Slice = { key: string; label: string; color: string; total: number };
 
 export type MonthPoint = { month: string; income: number; expense: number; balance: number };
 
@@ -48,6 +50,23 @@ export function summarize(rows: TypeTotal[]): Totals {
   return { income, expense, balance: income - expense };
 }
 
+type CategoryRef = Pick<CategoryTotal, "categoryId" | "name" | "color" | "groupId" | "groupName">;
+
+/** Clave, etiqueta y color de una categoría al agrupar por categoría o por grupo. */
+function seriesIdentity(
+  row: CategoryRef,
+  by: "category" | "group",
+  ungroupedLabel: string,
+): { key: string; label: string; color: string } {
+  if (by === "category") return { key: row.categoryId, label: row.name, color: row.color };
+  return {
+    key: row.groupId ?? UNGROUPED_KEY,
+    label: row.groupName ?? ungroupedLabel,
+    // Un grupo toma el color de su primera categoría; "sin grupo" usa gris.
+    color: row.groupId ? row.color : UNGROUPED_COLOR,
+  };
+}
+
 /** Totales de un tipo por categoría o por grupo, de mayor a menor. */
 export function breakdown(
   rows: CategoryTotal[],
@@ -56,22 +75,66 @@ export function breakdown(
   const slices = new Map<string, Slice>();
   for (const row of rows) {
     if (row.type !== options.type) continue;
-    const isGroup = options.by === "group";
-    const key = isGroup ? (row.groupId ?? UNGROUPED_KEY) : row.categoryId;
-    const existing = slices.get(key);
-    if (existing) {
-      existing.total += row.total;
-    } else {
-      slices.set(key, {
-        key,
-        label: isGroup ? (row.groupName ?? options.ungroupedLabel) : row.name,
-        // Un grupo toma el color de su primera categoría; "sin grupo" usa gris.
-        color: isGroup && !row.groupId ? UNGROUPED_COLOR : row.color,
-        total: row.total,
-      });
-    }
+    const identity = seriesIdentity(row, options.by, options.ungroupedLabel);
+    const existing = slices.get(identity.key);
+    if (existing) existing.total += row.total;
+    else slices.set(identity.key, { ...identity, total: row.total });
   }
   return [...slices.values()].sort((a, b) => b.total - a.total);
+}
+
+/** Gasto de un día en una categoría (`date` en YYYY-MM-DD). */
+export type DayCategoryTotal = CategoryRef & { date: string; total: number };
+
+export type DailySeries = { key: string; label: string; color: string; values: number[] };
+
+export type DailyBreakdown = {
+  days: string[];
+  /** Una serie por categoría o grupo, de mayor a menor gasto en la ventana; el resto en "Otros". */
+  series: DailySeries[];
+  /** Gasto total de cada día (mismo índice que `days`). */
+  totals: number[];
+};
+
+/** Gasto por día apilado por categoría o grupo. Los días sin gasto quedan en 0. */
+export function dailyBreakdown(
+  days: string[],
+  rows: DayCategoryTotal[],
+  options: { by: "category" | "group"; ungroupedLabel: string; maxSeries: number; otherLabel: string },
+): DailyBreakdown {
+  const index = new Map(days.map((day, i) => [day, i]));
+  const all = new Map<string, DailySeries & { total: number }>();
+  for (const row of rows) {
+    const i = index.get(row.date);
+    if (i === undefined) continue;
+    const identity = seriesIdentity(row, options.by, options.ungroupedLabel);
+    let entry = all.get(identity.key);
+    if (!entry) {
+      entry = { ...identity, values: days.map(() => 0), total: 0 };
+      all.set(identity.key, entry);
+    }
+    entry.values[i] += row.total;
+    entry.total += row.total;
+  }
+
+  const ranked = [...all.values()].sort((a, b) => b.total - a.total);
+  let series: DailySeries[] = ranked;
+  if (ranked.length > options.maxSeries) {
+    const rest = ranked.slice(options.maxSeries - 1);
+    series = [
+      ...ranked.slice(0, options.maxSeries - 1),
+      {
+        key: "__other__",
+        label: options.otherLabel,
+        color: UNGROUPED_COLOR,
+        values: days.map((_, i) => rest.reduce((sum, s) => sum + s.values[i], 0)),
+      },
+    ];
+  }
+  series = series.map(({ key, label, color, values }) => ({ key, label, color, values }));
+
+  const totals = days.map((_, i) => series.reduce((sum, s) => sum + s.values[i], 0));
+  return { days, series, totals };
 }
 
 /** Ingresos vs gastos por mes, rellenando con 0 los meses sin movimientos. */

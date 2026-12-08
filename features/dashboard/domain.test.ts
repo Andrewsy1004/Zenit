@@ -4,12 +4,14 @@ import {
   bucketByMonth,
   breakdown,
   cumulativeBalance,
+  dailyBreakdown,
   foldSlices,
   monthClose,
   monthlySeries,
   summarize,
   UNGROUPED_KEY,
   type CategoryTotal,
+  type DayCategoryTotal,
   type MonthPoint,
 } from "./domain";
 import { parseDashboardPeriod } from "./schemas";
@@ -52,6 +54,68 @@ const rows: CategoryTotal[] = [
     total: 5000,
   },
 ];
+
+describe("dailyBreakdown", () => {
+  const days = ["2026-12-01", "2026-12-02", "2026-12-03"];
+  const day = (date: string, categoryId: string, total: number, groupId: string | null = null) =>
+    ({
+      date,
+      categoryId,
+      name: categoryId,
+      color: `#${categoryId}`,
+      groupId,
+      groupName: groupId,
+      total,
+    }) satisfies DayCategoryTotal;
+  const options = { by: "category" as const, ungroupedLabel: "Sin grupo", maxSeries: 7, otherLabel: "Otros" };
+
+  it("rellena con 0 los días sin gasto e ignora fechas fuera de la ventana", () => {
+    const result = dailyBreakdown(days, [day("2026-12-01", "a", 100), day("2026-11-30", "a", 999)], options);
+    expect(result.series).toEqual([{ key: "a", label: "a", color: "#a", values: [100, 0, 0] }]);
+    expect(result.totals).toEqual([100, 0, 0]);
+  });
+
+  it("ordena series por gasto total y suma totales diarios", () => {
+    const result = dailyBreakdown(
+      days,
+      [day("2026-12-01", "a", 100), day("2026-12-01", "b", 50), day("2026-12-03", "b", 200)],
+      options,
+    );
+    expect(result.series.map((s) => s.key)).toEqual(["b", "a"]);
+    expect(result.totals).toEqual([150, 0, 200]);
+  });
+
+  it("junta en Otros lo que pasa de maxSeries", () => {
+    const result = dailyBreakdown(
+      days,
+      [
+        day("2026-12-01", "a", 300),
+        day("2026-12-01", "b", 200),
+        day("2026-12-02", "c", 100),
+        day("2026-12-03", "d", 50),
+      ],
+      { ...options, maxSeries: 3 },
+    );
+    expect(result.series.map((s) => [s.key, s.values])).toEqual([
+      ["a", [300, 0, 0]],
+      ["b", [200, 0, 0]],
+      ["__other__", [0, 100, 50]],
+    ]);
+    expect(result.totals).toEqual([500, 100, 50]);
+  });
+
+  it("por grupo, con 'sin grupo' en gris", () => {
+    const result = dailyBreakdown(
+      days,
+      [day("2026-12-01", "a", 100, "home"), day("2026-12-02", "b", 50, "home"), day("2026-12-02", "c", 30)],
+      { ...options, by: "group" },
+    );
+    expect(result.series).toEqual([
+      { key: "home", label: "home", color: "#a", values: [100, 50, 0] },
+      { key: UNGROUPED_KEY, label: "Sin grupo", color: "#94a3b8", values: [0, 30, 0] },
+    ]);
+  });
+});
 
 describe("summarize", () => {
   it("balance = ingresos − gastos", () => {

@@ -5,8 +5,11 @@ export type { ActionState } from "./action-state";
 export { cacheTags } from "./cache-tags";
 export { cn } from "./cn";
 export {
+  addDays,
+  daysBetween,
   daysInMonth,
   formatDate,
+  formatDay,
   formatMonth,
   fromIsoDate,
   isIsoDate,

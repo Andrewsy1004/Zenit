@@ -46,6 +46,20 @@ export function monthsBetween(from: string, to: string): string[] {
   return out;
 }
 
+/** Suma `days` días (puede ser negativo) a una fecha YYYY-MM-DD. */
+export function addDays(value: string, days: number): string {
+  const date = fromIsoDate(value);
+  date.setUTCDate(date.getUTCDate() + days);
+  return toIsoDate(date);
+}
+
+/** Lista de días YYYY-MM-DD entre dos fechas, inclusive. */
+export function daysBetween(from: string, to: string): string[] {
+  const out: string[] = [];
+  for (let day = from; day <= to; day = addDays(day, 1)) out.push(day);
+  return out;
+}
+
 export function formatDate(value: string, locale = "es-CO"): string {
   return new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeZone: "UTC" }).format(fromIsoDate(value));
 }
@@ -62,6 +76,13 @@ export function formatMonth(monthKey: string, options: { short?: boolean } = {},
   }
   return new Intl.DateTimeFormat(locale, { month: "short", year: "numeric", timeZone: "UTC" })
     .format(date)
+    .replace(".", "");
+}
+
+/** "2026-12-08" -> "8 dic" (ejes de gráficos diarios). */
+export function formatDay(value: string, locale = "es-CO"): string {
+  return new Intl.DateTimeFormat(locale, { day: "numeric", month: "short", timeZone: "UTC" })
+    .format(fromIsoDate(value))
     .replace(".", "");
 }
 

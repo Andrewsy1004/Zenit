@@ -1,6 +1,7 @@
 // API pública client-safe de la feature. Las queries (server-only) están en ./server.
 export {
   BalanceChart,
+  DailyExpenseChart,
   ExpenseBreakdownChart,
   IncomeExpenseChart,
   KpiCards,
@@ -11,6 +12,7 @@ export {
 export {
   breakdown,
   cumulativeBalance,
+  dailyBreakdown,
   foldSlices,
   monthClose,
   monthlySeries,
@@ -19,6 +21,9 @@ export {
 } from "./domain";
 export type {
   CategoryTotal,
+  DailyBreakdown,
+  DailySeries,
+  DayCategoryTotal,
   MonthClose,
   MonthPoint,
   MonthTypeTotal,

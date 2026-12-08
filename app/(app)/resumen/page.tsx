@@ -6,6 +6,8 @@ import {
   BalanceChart,
   breakdown,
   cumulativeBalance,
+  dailyBreakdown,
+  DailyExpenseChart,
   ExpenseBreakdownChart,
   foldSlices,
   IncomeExpenseChart,
@@ -18,11 +20,13 @@ import {
   SavingsChart,
   summarize,
 } from "@/features/dashboard";
-import { getDashboardData } from "@/features/dashboard/server";
-import { monthsBetween, t, toIsoDate } from "@/lib";
+import { getDailyExpenses, getDashboardData } from "@/features/dashboard/server";
+import { addDays, daysBetween, monthsBetween, t, toIsoDate } from "@/lib";
 
-/** Máximo de porciones en la dona; el resto se junta en "Otros". */
+/** Máximo de porciones en la dona (y de series en el gráfico diario); el resto se junta en "Otros". */
 const MAX_SLICES = 7;
+/** Días del gráfico de gasto diario, terminando hoy o al cierre del periodo. */
+const DAILY_WINDOW = 30;
 
 export default function DashboardPage({ searchParams }: PageProps<"/resumen">) {
   return (
@@ -42,7 +46,12 @@ async function Dashboard({ searchParams }: Pick<PageProps<"/resumen">, "searchPa
   const now = new Date();
   const today = toIsoDate(now);
   const period = parseDashboardPeriod(params, now);
-  const data = await getDashboardData(period, today);
+  const dailyEnd = period.to < today ? period.to : today;
+  const dailyStart = addDays(dailyEnd, -(DAILY_WINDOW - 1));
+  const [data, dailyRows] = await Promise.all([
+    getDashboardData(period, today),
+    getDailyExpenses(dailyStart, dailyEnd),
+  ]);
 
   const totals = summarize(data.totals);
   const series = monthlySeries(monthsBetween(period.from, period.to), data.byMonth);
@@ -64,11 +73,20 @@ async function Dashboard({ searchParams }: Pick<PageProps<"/resumen">, "searchPa
     t.dashboard.other,
   );
 
+  const daily = dailyBreakdown(daysBetween(dailyStart, dailyEnd), dailyRows, {
+    by: period.by,
+    ungroupedLabel: t.categories.noGroup,
+    maxSeries: MAX_SLICES,
+    otherLabel: t.dashboard.other,
+  });
+  const hasDaily = daily.totals.some((total) => total > 0);
+
   return (
     <>
       <PeriodFilter period={period} />
       {close && <MonthCloseCard close={close} />}
       <KpiCards totals={totals} />
+      {hasDaily && <DailyExpenseChart key={period.by} data={daily} />}
       <div className="grid gap-4 lg:grid-cols-2">
         <IncomeExpenseChart series={series} />
         <SavingsChart series={series} />
@@ -96,6 +114,7 @@ function DashboardSkeleton() {
         <Skeleton className="h-24" />
         <Skeleton className="h-24" />
       </div>
+      <Skeleton className="h-80" />
       <div className="grid gap-4 lg:grid-cols-2">
         <Skeleton className="h-80" />
         <Skeleton className="h-80" />
