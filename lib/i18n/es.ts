@@ -238,6 +238,13 @@ export const es = {
     savings: "Ahorro",
     savingsRate: "Tasa de ahorro",
     other: "Otros",
+    arrange: {
+      start: "Organizar gráficos",
+      done: "Listo",
+      reset: "Restablecer orden",
+      hint: "Arrastra un gráfico desde su asa, o enfócala y usa espacio y las flechas.",
+      handle: (title: string) => `Mover gráfico: ${title}`,
+    },
     close: {
       currentTitle: (month: string) => `Así va ${month}`,
       pastTitle: (month: string) => `Así cerró ${month}`,

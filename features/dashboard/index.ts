@@ -1,6 +1,7 @@
 // API pública client-safe de la feature. Las queries (server-only) están en ./server.
 export {
   BalanceChart,
+  ChartBoard,
   DailyExpenseChart,
   ExpenseBreakdownChart,
   IncomeExpenseChart,
@@ -31,5 +32,8 @@ export type {
   Totals,
   TypeTotal,
 } from "./domain";
+export type { BoardItem } from "./components";
+export { CHART_IDS, DEFAULT_CHART_ORDER } from "./layout";
+export type { ChartId } from "./layout";
 export { DEFAULT_MONTHS, MONTH_PRESETS, parseDashboardPeriod } from "./schemas";
 export type { DashboardPeriod } from "./schemas";

@@ -4,7 +4,9 @@ import { Suspense } from "react";
 import { EmptyState, Skeleton } from "@/components/ui";
 import {
   BalanceChart,
+  type BoardItem,
   breakdown,
+  ChartBoard,
   cumulativeBalance,
   dailyBreakdown,
   DailyExpenseChart,
@@ -80,25 +82,43 @@ async function Dashboard({ searchParams }: Pick<PageProps<"/resumen">, "searchPa
     otherLabel: t.dashboard.other,
   });
   const hasDaily = daily.totals.some((total) => total > 0);
+  const breakdownTitle = `${t.dashboard.charts.expenseBreakdown} · ${period.by === "group" ? t.dashboard.byGroup : t.dashboard.byCategory}`;
+
+  const charts: BoardItem[] = [
+    ...(hasDaily
+      ? [
+          {
+            id: "daily" as const,
+            title: t.dashboard.charts.dailyExpense,
+            wide: true,
+            node: <DailyExpenseChart key={period.by} data={daily} />,
+          },
+        ]
+      : []),
+    {
+      id: "incomeExpense",
+      title: t.dashboard.charts.incomeVsExpense,
+      node: <IncomeExpenseChart series={series} />,
+    },
+    { id: "savings", title: t.dashboard.charts.savingsByMonth, node: <SavingsChart series={series} /> },
+    {
+      id: "breakdown",
+      title: breakdownTitle,
+      node: <ExpenseBreakdownChart key={period.by} slices={expenses} title={breakdownTitle} />,
+    },
+    {
+      id: "balance",
+      title: t.dashboard.charts.cumulativeBalance,
+      node: <BalanceChart points={cumulativeBalance(series, data.opening)} />,
+    },
+  ];
 
   return (
     <>
       <PeriodFilter period={period} />
       {close && <MonthCloseCard close={close} />}
       <KpiCards totals={totals} />
-      {hasDaily && <DailyExpenseChart key={period.by} data={daily} />}
-      <div className="grid gap-4 lg:grid-cols-2">
-        <IncomeExpenseChart series={series} />
-        <SavingsChart series={series} />
-      </div>
-      <div className="grid gap-4 lg:grid-cols-2">
-        <ExpenseBreakdownChart
-          key={period.by}
-          slices={expenses}
-          title={`${t.dashboard.charts.expenseBreakdown} · ${period.by === "group" ? t.dashboard.byGroup : t.dashboard.byCategory}`}
-        />
-        <BalanceChart points={cumulativeBalance(series, data.opening)} />
-      </div>
+      <ChartBoard items={charts} />
     </>
   );
 }
