@@ -1,9 +1,12 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  ALL_DAYS,
   completionRate,
   currentStreak,
   formatMinutes,
+  formatSchedule,
+  isScheduled,
   longestStreak,
   minutesPerDay,
   minutesPerWeek,
@@ -75,6 +78,46 @@ describe("completionRate", () => {
   it("fracción de días con registro", () => {
     expect(completionRate(["2026-12-01", "2026-12-03"], "2026-12-01", "2026-12-04")).toBe(0.5);
     expect(completionRate([], "2026-12-01", "2026-12-04")).toBe(0);
+  });
+});
+
+// Diciembre 2026: lunes 7, miércoles 9, viernes 11.
+describe("hábitos con días programados (L, W, V)", () => {
+  const MWF = [1, 3, 5];
+
+  it("los días de descanso no cortan la racha", () => {
+    expect(currentStreak(["2026-12-02", "2026-12-04", "2026-12-07", "2026-12-09"], "2026-12-10", MWF)).toBe(4);
+  });
+
+  it("faltar un día programado corta la racha", () => {
+    expect(currentStreak(["2026-12-04", "2026-12-07", "2026-12-11"], "2026-12-11", MWF)).toBe(1);
+  });
+
+  it("si hoy está programado y aún falta, la racha sigue viva", () => {
+    expect(currentStreak(["2026-12-07", "2026-12-09"], "2026-12-11", MWF)).toBe(2);
+  });
+
+  it("un registro en día de descanso no suma", () => {
+    expect(currentStreak(["2026-12-07", "2026-12-08", "2026-12-09"], "2026-12-09", MWF)).toBe(2);
+  });
+
+  it("mejor racha solo cuenta días programados", () => {
+    const dates = ["2026-11-30", "2026-12-02", "2026-12-04", "2026-12-06", "2026-12-09", "2026-12-11"];
+    expect(longestStreak(dates, MWF)).toBe(3);
+    expect(longestStreak(["2026-12-08"], MWF)).toBe(0);
+  });
+
+  it("constancia sobre días programados", () => {
+    expect(completionRate(["2026-12-07", "2026-12-08", "2026-12-09"], "2026-12-07", "2026-12-13", MWF)).toBeCloseTo(
+      2 / 3,
+    );
+  });
+
+  it("formatea el horario", () => {
+    expect(formatSchedule(MWF)).toBe("L · W · V");
+    expect(formatSchedule([0, 6])).toBe("S · D");
+    expect(formatSchedule(ALL_DAYS)).toBe("Todos los días");
+    expect(isScheduled("2026-12-12", MWF)).toBe(false);
   });
 });
 

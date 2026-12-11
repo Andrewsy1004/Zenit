@@ -8,7 +8,15 @@ import { Button, Card, CardTitle } from "@/components/ui";
 import { addDays, cn, formatDate, t } from "@/lib";
 
 import { deleteHabit, setHabitArchived } from "../actions";
-import { completionRate, currentStreak, formatMinutes, longestStreak, weekStart } from "../domain";
+import {
+  completionRate,
+  currentStreak,
+  formatMinutes,
+  formatSchedule,
+  isScheduled,
+  longestStreak,
+  weekStart,
+} from "../domain";
 import type { HabitCheckInDTO, HabitDTO } from "../types";
 
 import { CheckInForm } from "./check-in-form";
@@ -16,7 +24,7 @@ import { HabitForm } from "./habit-form";
 
 const msg = t.habits;
 const CALENDAR_WEEKS = 18;
-const WEEKDAYS = ["L", "M", "X", "J", "V", "S", "D"];
+const WEEKDAYS = ["L", "M", "W", "J", "V", "S", "D"];
 
 export function HabitDetail({ habit, today }: { habit: HabitDTO; today: string }) {
   const router = useRouter();
@@ -63,9 +71,10 @@ export function HabitDetail({ habit, today }: { habit: HabitDTO; today: string }
           <div className="min-w-0 flex-1">
             <h1 className="text-2xl font-semibold break-words">{habit.name}</h1>
             {habit.description && <p className="text-muted mt-1 text-sm break-words">{habit.description}</p>}
-            {habit.targetMinutes && (
-              <p className="text-muted mt-1 text-xs">{msg.target(habit.targetMinutes)}</p>
-            )}
+            <p className="text-muted mt-1 text-xs">
+              {formatSchedule(habit.scheduleDays)}
+              {habit.targetMinutes ? ` · ${msg.target(habit.targetMinutes)}` : ""}
+            </p>
           </div>
           <div className="flex shrink-0 flex-wrap gap-1">
             <Button size="sm" variant="ghost" onClick={() => setEditing(true)} disabled={pending}>
@@ -82,12 +91,12 @@ export function HabitDetail({ habit, today }: { habit: HabitDTO; today: string }
       )}
 
       <dl className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-        <Stat label={msg.streak} value={msg.days(currentStreak(dates, today))} />
-        <Stat label={msg.bestStreak} value={msg.days(longestStreak(dates))} />
+        <Stat label={msg.streak} value={msg.days(currentStreak(dates, today, habit.scheduleDays))} />
+        <Stat label={msg.bestStreak} value={msg.days(longestStreak(dates, habit.scheduleDays))} />
         <Stat label={msg.totalTime} value={formatMinutes(totalMinutes)} />
         <Stat
           label={msg.completion}
-          value={`${Math.round(completionRate(dates, from30, today) * 100)}%`}
+          value={`${Math.round(completionRate(dates, from30, today, habit.scheduleDays) * 100)}%`}
           hint={msg.completionHint}
         />
       </dl>
@@ -100,6 +109,7 @@ export function HabitDetail({ habit, today }: { habit: HabitDTO; today: string }
           today={today}
           color={habit.color}
           target={habit.targetMinutes}
+          schedule={habit.scheduleDays}
           selected={selected}
           onSelect={setSelected}
         />
@@ -148,12 +158,16 @@ type CalendarProps = {
   today: string;
   color: string;
   target: number | null;
+  schedule: number[];
   selected: string | null;
   onSelect: (date: string) => void;
 };
 
-/** Cuadrícula tipo "contribuciones": columnas = semanas (lunes a domingo), intensidad = minutos. */
-function Calendar({ byDate, today, color, target, selected, onSelect }: CalendarProps) {
+/**
+ * Cuadrícula tipo "contribuciones": columnas = semanas (lunes a domingo), intensidad = minutos.
+ * Los días de descanso (no programados) llevan borde punteado.
+ */
+function Calendar({ byDate, today, color, target, schedule, selected, onSelect }: CalendarProps) {
   const first = addDays(weekStart(today), -7 * (CALENDAR_WEEKS - 1));
   const weeks = Array.from({ length: CALENDAR_WEEKS }, (_, w) =>
     Array.from({ length: 7 }, (_, d) => addDays(first, w * 7 + d)),
@@ -183,7 +197,8 @@ function Calendar({ byDate, today, color, target, selected, onSelect }: Calendar
             {days.map((day) => {
               const c = byDate.get(day);
               const future = day > today;
-              const label = `${formatDate(day)}: ${c ? formatMinutes(c.minutes) : msg.pending}`;
+              const rest = !isScheduled(day, schedule);
+              const label = `${formatDate(day)}: ${c ? formatMinutes(c.minutes) : rest ? msg.restDay : msg.pending}`;
               return (
                 <button
                   key={day}
@@ -196,6 +211,7 @@ function Calendar({ byDate, today, color, target, selected, onSelect }: Calendar
                   className={cn(
                     "border-border relative size-4 rounded-sm border transition disabled:invisible",
                     "focus-visible:outline-ring focus-visible:outline-2 focus-visible:outline-offset-1",
+                    rest && !c && "border-dashed opacity-60",
                     selected === day && "ring-foreground ring-2",
                     day === today && "border-foreground",
                   )}

@@ -36,6 +36,7 @@ async function getHabitsByUser(userId: string): Promise<HabitDTO[]> {
     description: row.description,
     color: row.color,
     targetMinutes: row.targetMinutes,
+    scheduleDays: row.scheduleDays,
     archived: row.archivedAt !== null,
     createdAt: toIsoDate(row.createdAt),
     checkIns: row.checkIns.map((c) => ({

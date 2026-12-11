@@ -7,7 +7,7 @@ import { Button, Card, EmptyState } from "@/components/ui";
 import { addDays, cn, t } from "@/lib";
 
 import { setHabitArchived } from "../actions";
-import { currentStreak, formatMinutes } from "../domain";
+import { currentStreak, formatMinutes, formatSchedule, isScheduled } from "../domain";
 import type { HabitDTO } from "../types";
 
 import { CheckInForm } from "./check-in-form";
@@ -46,7 +46,9 @@ function TodayRow({ habit, today }: { habit: HabitDTO; today: string }) {
   const streak = currentStreak(
     habit.checkIns.map((c) => c.date),
     today,
+    habit.scheduleDays,
   );
+  const restDay = !isScheduled(today, habit.scheduleDays);
 
   return (
     <Card className="flex flex-col gap-3">
@@ -66,6 +68,7 @@ function TodayRow({ habit, today }: { habit: HabitDTO; today: string }) {
           <p className="text-muted mt-0.5 text-xs">
             {msg.streak}: {msg.days(streak)}
             {habit.targetMinutes ? ` · ${msg.target(habit.targetMinutes)}` : ""}
+            {` · ${formatSchedule(habit.scheduleDays)}`}
           </p>
         </div>
         <span
@@ -74,7 +77,7 @@ function TodayRow({ habit, today }: { habit: HabitDTO; today: string }) {
             checkIn ? "bg-income/15 text-income" : "bg-muted/15 text-muted",
           )}
         >
-          {checkIn ? `${msg.done} · ${formatMinutes(checkIn.minutes)}` : msg.pending}
+          {checkIn ? `${msg.done} · ${formatMinutes(checkIn.minutes)}` : restDay ? msg.restDay : msg.pending}
         </span>
       </header>
 
@@ -84,7 +87,11 @@ function TodayRow({ habit, today }: { habit: HabitDTO; today: string }) {
 
       {mode === "view" ? (
         <div className="flex flex-wrap gap-2">
-          <Button size="sm" variant={checkIn ? "secondary" : "primary"} onClick={() => setMode("today")}>
+          <Button
+            size="sm"
+            variant={checkIn || restDay ? "secondary" : "primary"}
+            onClick={() => setMode("today")}
+          >
             {checkIn ? msg.edit : `✓ ${msg.markDone}`}
           </Button>
           <Button size="sm" variant="ghost" onClick={() => setMode("other")}>

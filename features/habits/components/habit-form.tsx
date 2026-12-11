@@ -6,6 +6,7 @@ import { Button, Field, FormMessage, Input } from "@/components/ui";
 import { cn, initialActionState, t } from "@/lib";
 
 import { createHabit, updateHabit } from "../actions";
+import { ALL_DAYS } from "../domain";
 import { HABIT_COLORS } from "../schemas";
 import type { HabitDTO } from "../types";
 
@@ -14,6 +15,9 @@ type Props = {
   habit?: HabitDTO;
   onDone?: () => void;
 };
+
+/** Lunes a domingo (valores getUTCDay). */
+const WEEK = [1, 2, 3, 4, 5, 6, 0];
 
 const textareaClass = cn(
   "min-h-20 w-full rounded-lg border border-border bg-surface px-3 py-2 text-sm",
@@ -80,6 +84,37 @@ export function HabitForm({ habit, onDone }: Props) {
           )}
         </Field>
       </div>
+      <fieldset
+        className="flex flex-col gap-1.5 sm:col-span-2"
+        aria-describedby="habit-schedule-hint"
+        aria-invalid={errors?.scheduleDays ? true : undefined}
+      >
+        <legend className="mb-1.5 text-sm font-medium">{msg.scheduleDays}</legend>
+        <div className="flex flex-wrap gap-2">
+          {WEEK.map((day) => (
+            <label key={day} className="relative cursor-pointer" title={msg.weekdayName[day]}>
+              <input
+                type="checkbox"
+                name="scheduleDays"
+                value={day}
+                defaultChecked={(habit?.scheduleDays ?? ALL_DAYS).includes(day)}
+                className="peer sr-only"
+              />
+              <span
+                aria-hidden
+                className="border-border text-muted peer-checked:border-foreground peer-checked:bg-foreground peer-checked:text-background peer-focus-visible:outline-ring flex size-9 items-center justify-center rounded-full border text-sm font-medium transition peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2"
+              >
+                {msg.weekdayShort[day]}
+              </span>
+              <span className="sr-only">{msg.weekdayName[day]}</span>
+            </label>
+          ))}
+        </div>
+        <p id="habit-schedule-hint" className="text-muted text-xs">
+          {msg.scheduleHint}
+        </p>
+        {errors?.scheduleDays && <p className="text-danger text-xs">{errors.scheduleDays[0]}</p>}
+      </fieldset>
       <fieldset className="flex flex-col gap-1.5 sm:col-span-2">
         <legend className="mb-1.5 text-sm font-medium">{msg.color}</legend>
         <div className="flex flex-wrap gap-2">

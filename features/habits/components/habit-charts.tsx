@@ -185,6 +185,7 @@ function CompletionChart({ habits, today, className }: ChartProps) {
         h.checkIns.map((c) => c.date),
         from,
         today,
+        h.scheduleDays,
       ) * 100,
     ),
   );

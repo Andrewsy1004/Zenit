@@ -51,6 +51,12 @@ export const habitInputSchema = z.object({
     .string()
     .regex(/^#[0-9a-fA-F]{6}$/, v.colorInvalid)
     .default(HABIT_COLORS[0]),
+  /** Días de la semana (0 = domingo). Sin enviar = todos. */
+  scheduleDays: z
+    .array(z.coerce.number().int().min(0).max(6))
+    .min(1, v.scheduleRequired)
+    .default([0, 1, 2, 3, 4, 5, 6])
+    .transform((days) => [...new Set(days)].sort((a, b) => a - b)),
 });
 
 export type HabitInput = z.infer<typeof habitInputSchema>;

@@ -1,33 +1,67 @@
 // Métricas de hábitos. Funciones puras sobre fechas YYYY-MM-DD (UTC, como el resto de la app).
-import { addDays, daysBetween, fromIsoDate } from "@/lib";
+import { addDays, daysBetween, fromIsoDate, t } from "@/lib";
 
 type DatedMinutes = { date: string; minutes: number };
+type Schedule = readonly number[];
+
+/** Todos los días de la semana (0 = domingo, como getUTCDay). */
+export const ALL_DAYS: Schedule = [0, 1, 2, 3, 4, 5, 6];
+
+/** Días en orden de semana lunes a domingo, para mostrar. */
+const MONDAY_FIRST = [1, 2, 3, 4, 5, 6, 0];
+
+/** 0 = domingo ... 6 = sábado. */
+export function dayOfWeek(date: string): number {
+  return fromIsoDate(date).getUTCDay();
+}
+
+export function isScheduled(date: string, schedule: Schedule = ALL_DAYS): boolean {
+  return schedule.includes(dayOfWeek(date));
+}
+
+/** "Todos los días" o "L · W · V". */
+export function formatSchedule(schedule: Schedule): string {
+  const set = new Set(schedule);
+  if (ALL_DAYS.every((d) => set.has(d))) return t.habits.everyDay;
+  return MONDAY_FIRST.filter((d) => set.has(d))
+    .map((d) => t.habits.weekdayShort[d])
+    .join(" · ");
+}
 
 /**
- * Días seguidos con registro que terminan hoy. Si hoy aún no hay registro, la racha
- * sigue viva desde ayer (el día no ha terminado).
+ * Días programados seguidos con registro que terminan hoy. Los días no programados se saltan
+ * (ni suman ni cortan). Si hoy está programado y aún no hay registro, la racha sigue viva
+ * desde el día programado anterior (el día no ha terminado).
  */
-export function currentStreak(dates: Iterable<string>, today: string): number {
+export function currentStreak(dates: Iterable<string>, today: string, schedule: Schedule = ALL_DAYS): number {
   const set = new Set(dates);
+  const days = new Set(schedule);
+  if (days.size === 0) return 0;
   let day = set.has(today) ? today : addDays(today, -1);
   let streak = 0;
-  while (set.has(day)) {
-    streak += 1;
+  // Con al menos un día programado por semana, un hueco programado aparece en <= 7 pasos.
+  for (;;) {
+    if (days.has(dayOfWeek(day))) {
+      if (!set.has(day)) break;
+      streak += 1;
+    }
     day = addDays(day, -1);
   }
   return streak;
 }
 
-/** Racha más larga de días consecutivos con registro. */
-export function longestStreak(dates: Iterable<string>): number {
-  const sorted = [...new Set(dates)].sort();
+/** Racha más larga de días programados consecutivos con registro. */
+export function longestStreak(dates: Iterable<string>, schedule: Schedule = ALL_DAYS): number {
+  const days = new Set(schedule);
+  const sorted = [...new Set(dates)].filter((d) => days.has(dayOfWeek(d))).sort();
+  if (sorted.length === 0) return 0;
+  const set = new Set(sorted);
   let best = 0;
   let run = 0;
-  let prev: string | null = null;
-  for (const day of sorted) {
-    run = prev !== null && addDays(prev, 1) === day ? run + 1 : 1;
+  for (const day of daysBetween(sorted[0], sorted[sorted.length - 1])) {
+    if (!days.has(dayOfWeek(day))) continue;
+    run = set.has(day) ? run + 1 : 0;
     best = Math.max(best, run);
-    prev = day;
   }
   return best;
 }
@@ -62,9 +96,14 @@ export function minutesPerWeek(
   return { weeks: starts, values };
 }
 
-/** Fracción [0, 1] de días con registro entre `from` y `to` (inclusive). */
-export function completionRate(dates: Iterable<string>, from: string, to: string): number {
-  const days = daysBetween(from, to);
+/** Fracción [0, 1] de días programados con registro entre `from` y `to` (inclusive). */
+export function completionRate(
+  dates: Iterable<string>,
+  from: string,
+  to: string,
+  schedule: Schedule = ALL_DAYS,
+): number {
+  const days = daysBetween(from, to).filter((day) => isScheduled(day, schedule));
   if (days.length === 0) return 0;
   const set = new Set(dates);
   return days.filter((day) => set.has(day)).length / days.length;

@@ -40,6 +40,18 @@ describe("habitInputSchema", () => {
     expect(habitInputSchema.parse({ name: "Leer", targetMinutes: "30" }).targetMinutes).toBe(30);
   });
 
+  it("días: por defecto todos; únicos y ordenados", () => {
+    expect(habitInputSchema.parse({ name: "Leer" }).scheduleDays).toEqual([0, 1, 2, 3, 4, 5, 6]);
+    expect(habitInputSchema.parse({ name: "Leer", scheduleDays: ["5", "1", "3", "3"] }).scheduleDays).toEqual([
+      1, 3, 5,
+    ]);
+  });
+
+  it("días: al menos uno y en 0..6", () => {
+    expect(habitInputSchema.safeParse({ name: "Leer", scheduleDays: [] }).success).toBe(false);
+    expect(habitInputSchema.safeParse({ name: "Leer", scheduleDays: ["7"] }).success).toBe(false);
+  });
+
   it("nombre obligatorio", () => {
     expect(habitInputSchema.safeParse({ name: "  " }).success).toBe(false);
   });

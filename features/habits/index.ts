@@ -9,9 +9,13 @@ export {
   updateHabit,
 } from "./actions";
 export {
+  ALL_DAYS,
   completionRate,
   currentStreak,
+  dayOfWeek,
   formatMinutes,
+  formatSchedule,
+  isScheduled,
   longestStreak,
   minutesPerDay,
   minutesPerWeek,

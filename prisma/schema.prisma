@@ -180,6 +180,8 @@ model Habit {
   color         String    @default("#4f46e5")
   /// Minutos diarios objetivo (opcional).
   targetMinutes Int?
+  /// Días de la semana en que se trabaja el hábito (0 = domingo, como getUTCDay). Los demás no rompen la racha.
+  scheduleDays  Int[]     @default([0, 1, 2, 3, 4, 5, 6])
   archivedAt    DateTime?
   createdAt     DateTime  @default(now())
   updatedAt     DateTime  @updatedAt

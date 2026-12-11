@@ -22,7 +22,15 @@ const toData = (input: HabitInput) => ({
   description: input.description,
   targetMinutes: input.targetMinutes,
   color: input.color,
+  scheduleDays: input.scheduleDays,
 });
+
+/** `Object.fromEntries` se queda solo con el último checkbox: los días se leen con getAll. */
+const parseHabitForm = (formData: FormData) =>
+  habitInputSchema.safeParse({
+    ...Object.fromEntries(formData),
+    scheduleDays: formData.getAll("scheduleDays"),
+  });
 
 const nameTaken: ActionState = {
   status: "error",
@@ -32,7 +40,7 @@ const nameTaken: ActionState = {
 
 export async function createHabit(_prev: ActionState, formData: FormData): Promise<ActionState> {
   const userId = await requireUserId();
-  const parsed = habitInputSchema.safeParse(Object.fromEntries(formData));
+  const parsed = parseHabitForm(formData);
   if (!parsed.success) return validationError(parsed.error, t.common.validationError);
 
   try {
@@ -49,7 +57,7 @@ export async function createHabit(_prev: ActionState, formData: FormData): Promi
 export async function updateHabit(id: string, _prev: ActionState, formData: FormData): Promise<ActionState> {
   const userId = await requireUserId();
   const habitId = idSchema.parse(id);
-  const parsed = habitInputSchema.safeParse(Object.fromEntries(formData));
+  const parsed = parseHabitForm(formData);
   if (!parsed.success) return validationError(parsed.error, t.common.validationError);
 
   try {
