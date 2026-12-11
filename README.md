@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="app/icon.svg" alt="Zenit logo" width="96" height="96" />
+  <img src="public/icon.svg" alt="Zenit logo" width="96" height="96" />
 </p>
 
 <h1 align="center">Zenit</h1>
