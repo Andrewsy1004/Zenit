@@ -4,12 +4,10 @@ import type { Chart } from "chart.js";
 import { useRef, useState } from "react";
 import { Doughnut } from "react-chartjs-2";
 
+import { baseOptions, ChartCard, useChartPalette } from "@/components/charts";
 import { cn, formatMoney, t } from "@/lib";
 
 import type { Slice } from "../../domain";
-
-import { ChartCard } from "./chart-card";
-import { baseOptions, useChartPalette } from "./theme";
 
 const pct = (value: number) =>
   new Intl.NumberFormat("es-CO", { style: "percent", maximumFractionDigits: 1 }).format(value);

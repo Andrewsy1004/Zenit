@@ -4,9 +4,12 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { ReactElement } from "react";
 
-import { cn } from "@/lib";
+import { cn, t } from "@/lib";
 
 type NavItem = { href: string; label: string };
+type SectionId = "finance" | "habits";
+type Section = { label: string; home: string; items: readonly NavItem[] };
+export type Sections = Record<SectionId, Section>;
 
 const iconProps = {
   "aria-hidden": true,
@@ -47,16 +50,70 @@ const ICONS: Record<string, ReactElement> = {
       <circle cx="8" cy="8" r="1.2" />
     </svg>
   ),
+  "/habitos": (
+    <svg {...iconProps}>
+      <rect x="3" y="4" width="18" height="17" rx="2" />
+      <path d="M3 9h18M8 2v4M16 2v4" />
+      <path d="m9 15 2 2 4-4" />
+    </svg>
+  ),
+  "/habitos/estadisticas": (
+    <svg {...iconProps}>
+      <path d="M4 20V10M10 20V4M16 20v-7M22 20H2" />
+    </svg>
+  ),
 };
 
-function useIsActive() {
+const matches = (pathname: string, href: string) => pathname === href || pathname.startsWith(`${href}/`);
+
+/** Sección activa según la URL. Fuera de /habitos (incluido /perfil) se muestran las finanzas. */
+function useSection(sections: Sections): Section {
   const pathname = usePathname();
-  return (href: string) => pathname === href || pathname.startsWith(`${href}/`);
+  return matches(pathname, sections.habits.home) ? sections.habits : sections.finance;
+}
+
+/** Activo = el href más específico que coincide (así "/habitos" no se marca en "/habitos/estadisticas"). */
+function useIsActive(items: readonly NavItem[]) {
+  const pathname = usePathname();
+  const best = items
+    .filter((item) => matches(pathname, item.href))
+    .sort((a, b) => b.href.length - a.href.length)[0];
+  return (href: string) => best?.href === href;
+}
+
+/** Selector Finanzas | Hábitos del header (todas las pantallas). */
+export function SectionSwitcher({ sections }: { sections: Sections }) {
+  const current = useSection(sections);
+  return (
+    <nav
+      aria-label={t.nav.sections}
+      className="bg-background flex shrink-0 rounded-lg p-0.5 text-xs font-medium sm:text-sm"
+    >
+      {(Object.values(sections) as Section[]).map((section) => {
+        const active = section === current;
+        return (
+          <Link
+            key={section.home}
+            href={section.home}
+            aria-current={active ? "true" : undefined}
+            className={cn(
+              "rounded-md px-2.5 py-1 whitespace-nowrap transition sm:px-3",
+              "focus-visible:outline-ring focus-visible:outline-2 focus-visible:outline-offset-1",
+              active ? "bg-surface text-foreground shadow-sm" : "text-muted hover:text-foreground",
+            )}
+          >
+            {section.label}
+          </Link>
+        );
+      })}
+    </nav>
+  );
 }
 
 /** Pestañas en el header; solo desde `sm:`. En móvil se usa `BottomNav`. */
-export function NavLinks({ items }: { items: readonly NavItem[] }) {
-  const isActive = useIsActive();
+export function NavLinks({ sections }: { sections: Sections }) {
+  const { items } = useSection(sections);
+  const isActive = useIsActive(items);
   return (
     <nav aria-label="Principal" className="hidden h-full flex-1 items-stretch gap-1 text-sm sm:flex">
       {items.map((item) => {
@@ -89,8 +146,9 @@ export function NavLinks({ items }: { items: readonly NavItem[] }) {
 }
 
 /** Barra inferior fija para móvil (oculta desde `sm:`). */
-export function BottomNav({ items }: { items: readonly NavItem[] }) {
-  const isActive = useIsActive();
+export function BottomNav({ sections }: { sections: Sections }) {
+  const { items } = useSection(sections);
+  const isActive = useIsActive(items);
   return (
     <nav
       aria-label="Principal"

@@ -95,6 +95,12 @@ export function SiteNav() {
               {l.navFeatures}
             </a>
             <a
+              href="#habitos"
+              className="hidden text-sm text-slate-300 transition hover:text-white sm:inline"
+            >
+              {l.navHabits}
+            </a>
+            <a
               href="#como-funciona"
               className="hidden text-sm text-slate-300 transition hover:text-white sm:inline"
             >

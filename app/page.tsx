@@ -20,7 +20,22 @@ const ICONS: ReactNode[] = [
     <circle cx="12" cy="9" r="4" />
     <path d="M3 20c2.5-3.5 5.5-5 9-5s6.5 1.5 9 5" />
   </Fragment>,
+  <Fragment key="e">
+    <circle cx="12" cy="12" r="9" />
+    <circle cx="12" cy="12" r="5" />
+    <circle cx="12" cy="12" r="1" />
+  </Fragment>,
+  <Fragment key="f">
+    <path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8l-5-5Z" />
+    <path d="M14 3v5h5M12 12v6m0 0-2.5-2.5M12 18l2.5-2.5" />
+  </Fragment>,
 ];
+
+// Calendario de ejemplo (12 semanas x 7 días) para la vista previa de Hábitos: 0 = sin registro.
+const MOCK_CALENDAR = Array.from({ length: 12 * 7 }, (_, i) => {
+  const v = (i * 37 + (i % 5) * 11) % 10;
+  return i > 72 ? 0.35 + (v % 4) * 0.2 : v < 3 ? 0 : 0.3 + (v / 10) * 0.7;
+});
 
 export default function LandingPage() {
   return (
@@ -107,7 +122,7 @@ export default function LandingPage() {
             </h2>
             <p className="mt-3 text-slate-400">{l.featuresSubtitle}</p>
           </div>
-          <div className="mt-12 grid gap-4 sm:grid-cols-2">
+          <div className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {l.features.map((feature, i) => (
               <article
                 key={feature.title}
@@ -139,6 +154,79 @@ export default function LandingPage() {
           </div>
         </section>
 
+        {/* ---------- Hábitos ---------- */}
+        <section id="habitos" className="relative mx-auto w-full max-w-6xl scroll-mt-16 px-4 py-24 sm:px-6">
+          <div className="grid items-center gap-12 lg:grid-cols-2">
+            <div data-reveal>
+              <p className="inline-flex items-center gap-2 rounded-full border border-cyan-300/20 bg-cyan-300/5 px-3 py-1 text-xs text-cyan-200">
+                <span
+                  aria-hidden
+                  className="size-1.5 rounded-full bg-cyan-300 shadow-[0_0_12px_2px_rgba(103,232,249,0.7)]"
+                />
+                {l.habitsEyebrow}
+              </p>
+              <h2 className="mt-4 text-3xl font-semibold tracking-tight text-balance sm:text-4xl">
+                {l.habitsTitle}
+              </h2>
+              <p className="mt-3 text-slate-400">{l.habitsSubtitle}</p>
+              <ul className="mt-8 flex flex-col gap-5">
+                {l.habitsPoints.map((point) => (
+                  <li key={point.title} className="flex gap-3">
+                    <span
+                      aria-hidden
+                      className="mt-0.5 inline-flex size-6 shrink-0 items-center justify-center rounded-full border border-cyan-300/30 bg-cyan-300/10 text-cyan-200"
+                    >
+                      <svg
+                        viewBox="0 0 24 24"
+                        className="size-3.5"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2.2"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      >
+                        <path d="m5 12 5 5 9-10" />
+                      </svg>
+                    </span>
+                    <div>
+                      <h3 className="font-semibold">{point.title}</h3>
+                      <p className="mt-1 text-sm text-slate-400">{point.body}</p>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            {/* Vista previa decorativa (no interactiva) de la sección Hábitos. */}
+            <div data-reveal-card aria-hidden className="relative">
+              <div className="pointer-events-none absolute -inset-8 rounded-full bg-cyan-400/10 blur-3xl" />
+              <div className="relative rounded-2xl border border-white/10 bg-white/[0.04] p-5 shadow-[0_30px_80px_-30px_rgba(34,211,238,0.35)] backdrop-blur">
+                <div className="flex items-start gap-3">
+                  <span className="mt-1.5 size-3 shrink-0 rounded-full bg-teal-400" />
+                  <div className="min-w-0 flex-1">
+                    <p className="font-semibold">{l.habitsMock.habit}</p>
+                    <p className="mt-0.5 text-xs text-slate-400">{l.habitsMock.streak}</p>
+                  </div>
+                  <span className="rounded-full bg-emerald-400/15 px-2 py-0.5 text-xs font-medium text-emerald-300">
+                    {l.habitsMock.done}
+                  </span>
+                </div>
+                <p className="mt-3 text-sm text-slate-300">{l.habitsMock.comment}</p>
+                <div className="mt-5 border-t border-white/10 pt-4">
+                  <p className="text-xs text-slate-400">{l.habitsMock.calendar}</p>
+                  <div className="mt-3 grid grid-flow-col grid-cols-12 grid-rows-7 gap-1">
+                    {MOCK_CALENDAR.map((opacity, i) => (
+                      <span key={i} className="relative aspect-square rounded-sm border border-white/10">
+                        <span className="absolute inset-0 rounded-[1px] bg-teal-400" style={{ opacity }} />
+                      </span>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
         {/* ---------- Cómo funciona ---------- */}
         <section
           id="como-funciona"
@@ -147,7 +235,7 @@ export default function LandingPage() {
           <h2 data-reveal className="text-3xl font-semibold tracking-tight sm:text-4xl">
             {l.stepsTitle}
           </h2>
-          <ol className="mt-12 grid gap-8 sm:grid-cols-3">
+          <ol className="mt-12 grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
             {l.steps.map((step, i) => (
               <li key={step.title} data-step className="relative pt-6">
                 <span data-step-line aria-hidden className="absolute inset-x-0 top-0 h-px bg-white/10" />

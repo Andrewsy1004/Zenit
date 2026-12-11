@@ -2,10 +2,8 @@
 
 import { Line } from "react-chartjs-2";
 
+import { baseOptions, ChartCard, useChartPalette } from "@/components/charts";
 import { formatMoney, formatMoneyCompact, formatMonth, t } from "@/lib";
-
-import { ChartCard } from "./chart-card";
-import { baseOptions, useChartPalette } from "./theme";
 
 /** Línea del saldo acumulado al cierre de cada mes, con crosshair por mes. */
 export function BalanceChart({ points }: { points: { month: string; balance: number }[] }) {

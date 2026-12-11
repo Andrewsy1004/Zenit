@@ -35,6 +35,8 @@ model User {
   transactions  Transaction[]
   goals         Goal[]
   contributions GoalContribution[]
+  habits        Habit[]
+  habitCheckIns HabitCheckIn[]
 }
 
 model Account {
@@ -167,4 +169,42 @@ model GoalContribution {
 
   @@index([goalId, date])
   @@index([userId])
+}
+
+// Hábito: algo en lo que el usuario trabaja a diario (sección "Hábitos", separada de las finanzas).
+model Habit {
+  id            String    @id @default(cuid())
+  userId        String
+  name          String
+  description   String?
+  color         String    @default("#4f46e5")
+  /// Minutos diarios objetivo (opcional).
+  targetMinutes Int?
+  archivedAt    DateTime?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  user     User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  checkIns HabitCheckIn[]
+
+  @@unique([userId, name])
+  @@index([userId])
+}
+
+// Registro diario de un hábito: uno por día, editable. Minutos dedicados y comentario opcional.
+model HabitCheckIn {
+  id        String   @id @default(cuid())
+  userId    String
+  habitId   String
+  date      DateTime @db.Date
+  minutes   Int      @default(0)
+  comment   String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user  User  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  habit Habit @relation(fields: [habitId], references: [id], onDelete: Cascade)
+
+  @@unique([habitId, date])
+  @@index([userId, date])
 }

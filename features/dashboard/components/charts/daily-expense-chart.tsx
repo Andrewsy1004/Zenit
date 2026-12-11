@@ -3,12 +3,10 @@
 import type { TooltipItem, TooltipModel } from "chart.js";
 import { Bar } from "react-chartjs-2";
 
+import { baseOptions, ChartCard, LegendItem, useChartPalette } from "@/components/charts";
 import { formatDate, formatDay, formatMoney, formatMoneyCompact, t } from "@/lib";
 
 import type { DailyBreakdown } from "../../domain";
-
-import { ChartCard, LegendItem } from "./chart-card";
-import { baseOptions, useChartPalette } from "./theme";
 
 /** Barras apiladas por día y categoría. */
 export function DailyExpenseChart({ data }: { data: DailyBreakdown }) {

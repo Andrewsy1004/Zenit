@@ -2,12 +2,10 @@
 
 import { Bar } from "react-chartjs-2";
 
+import { baseOptions, ChartCard, LegendItem, useChartPalette } from "@/components/charts";
 import { formatMoney, formatMoneyCompact, formatMonth, t } from "@/lib";
 
 import type { MonthPoint } from "../../domain";
-
-import { ChartCard, LegendItem } from "./chart-card";
-import { baseOptions, useChartPalette } from "./theme";
 
 /** Barras agrupadas por mes. */
 export function IncomeExpenseChart({ series }: { series: MonthPoint[] }) {
