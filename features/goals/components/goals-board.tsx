@@ -3,7 +3,7 @@
 import { useState } from "react";
 
 import { Card, EmptyState } from "@/components/ui";
-import { cn, formatMoney, t } from "@/lib";
+import { cn, formatMoney, useT } from "@/lib";
 
 import { computeGoalProgress } from "../domain";
 import type { GoalDTO } from "../types";
@@ -13,16 +13,15 @@ import { GoalCard } from "./goal-card";
 const FILTERS = ["all", "active", "done"] as const;
 type Filter = (typeof FILTERS)[number];
 
-const msg = t.goals;
-const FILTER_LABELS: Record<Filter, string> = {
-  all: msg.filterAll,
-  active: msg.filterActive,
-  done: msg.filterDone,
-};
-
 /** Resumen + filtro + tarjetas. El filtro es local (no cambia la consulta). */
 export function GoalsBoard({ goals, today }: { goals: GoalDTO[]; today: string }) {
   const [filter, setFilter] = useState<Filter>("all");
+  const msg = useT().goals;
+  const filterLabels: Record<Filter, string> = {
+    all: msg.filterAll,
+    active: msg.filterActive,
+    done: msg.filterDone,
+  };
 
   if (goals.length === 0) {
     return (
@@ -65,7 +64,7 @@ export function GoalsBoard({ goals, today }: { goals: GoalDTO[]; today: string }
                 filter === f ? "bg-primary text-primary-foreground" : "text-muted hover:text-foreground",
               )}
             >
-              {FILTER_LABELS[f]}
+              {filterLabels[f]}
             </button>
           ))}
         </div>

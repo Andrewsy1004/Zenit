@@ -1,7 +1,11 @@
 import { describe, expect, it } from "vitest";
 
-import { parseTransactionFilters, transactionInputSchema } from "./schemas";
+import { getDictionary } from "@/lib";
+
+import { parseTransactionFilters, transactionSchemas } from "./schemas";
 import { buildTransactionWhere } from "./where";
+
+const { transactionInputSchema } = transactionSchemas(getDictionary("es"));
 
 describe("transactionInputSchema", () => {
   const base = { type: "EXPENSE", amount: "1.250.000", date: "2026-12-02", categoryId: "c1" };

@@ -3,10 +3,12 @@
 import { Line } from "react-chartjs-2";
 
 import { baseOptions, ChartCard, useChartPalette } from "@/components/charts";
-import { formatMoney, formatMoneyCompact, formatMonth, t } from "@/lib";
+import { formatMoney, formatMoneyCompact, formatMonth, useIntlLocale, useT } from "@/lib";
 
 /** Línea del saldo acumulado al cierre de cada mes, con crosshair por mes. */
 export function BalanceChart({ points }: { points: { month: string; balance: number }[] }) {
+  const t = useT();
+  const locale = useIntlLocale();
   const p = useChartPalette();
   const base = baseOptions(p);
 
@@ -16,7 +18,7 @@ export function BalanceChart({ points }: { points: { month: string; balance: num
       hint={t.dashboard.charts.cumulativeBalanceHint}
       table={{
         headers: [t.dashboard.month, t.dashboard.balance],
-        rows: points.map((pt) => [formatMonth(pt.month), formatMoney(pt.balance)]),
+        rows: points.map((pt) => [formatMonth(pt.month, {}, locale), formatMoney(pt.balance)]),
       }}
     >
       <div className="h-64 sm:h-72">
@@ -24,7 +26,7 @@ export function BalanceChart({ points }: { points: { month: string; balance: num
           role="img"
           aria-label={t.dashboard.charts.cumulativeBalance}
           data={{
-            labels: points.map((pt) => formatMonth(pt.month, { short: true })),
+            labels: points.map((pt) => formatMonth(pt.month, { short: true }, locale)),
             datasets: [
               {
                 label: t.dashboard.balance,
@@ -58,13 +60,14 @@ export function BalanceChart({ points }: { points: { month: string; balance: num
               tooltip: {
                 ...base.plugins.tooltip,
                 callbacks: {
-                  title: (items) => formatMonth(points[items[0].dataIndex].month),
+                  title: (items) => formatMonth(points[items[0].dataIndex].month, {}, locale),
                   label: (item) => ` ${t.dashboard.balance}: ${formatMoney(Number(item.raw))}`,
                   footer: (items) => {
                     const i = items[0].dataIndex;
                     if (i === 0) return "";
                     const diff = points[i].balance - points[i - 1].balance;
-                    return `${diff >= 0 ? "+" : "−"}${formatMoney(Math.abs(diff))} vs. mes anterior`;
+                    const prev = formatMonth(points[i - 1].month, {}, locale);
+                    return `${diff >= 0 ? "+" : "−"}${formatMoney(Math.abs(diff))} ${t.dashboard.close.vsPrevious(prev)}`;
                   },
                 },
               },

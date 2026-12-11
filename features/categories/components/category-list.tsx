@@ -1,12 +1,13 @@
 import { EmptyState } from "@/components/ui";
-import { t } from "@/lib";
+import { getT } from "@/lib/server";
 
 import type { CategoryDTO } from "../types";
 
 import { CategoryRowActions } from "./category-row-actions";
 
 /** Server Component: recibe datos ya leídos, no toca Prisma. */
-export function CategoryList({ categories }: { categories: CategoryDTO[] }) {
+export async function CategoryList({ categories }: { categories: CategoryDTO[] }) {
+  const t = await getT();
   if (categories.length === 0) {
     return <EmptyState title={t.categories.empty} description={t.categories.emptyAction} />;
   }

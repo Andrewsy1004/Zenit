@@ -19,7 +19,7 @@ import { CSS } from "@dnd-kit/utilities";
 import { useId, useState, useSyncExternalStore, type ReactNode } from "react";
 
 import { Button } from "@/components/ui";
-import { cn, t } from "@/lib";
+import { cn, useT } from "@/lib";
 
 import {
   CHART_ORDER_STORAGE_KEY,
@@ -85,6 +85,7 @@ const serverOrder = [...DEFAULT_CHART_ORDER];
 
 /** Gráficos del resumen en una grilla que la persona puede reordenar (se guarda en este navegador). */
 export function ChartBoard({ items }: { items: BoardItem[] }) {
+  const t = useT();
   const dndId = useId();
   const [editing, setEditing] = useState(false);
   const order = useSyncExternalStore(subscribe, getOrderSnapshot, () => serverOrder);
@@ -133,6 +134,7 @@ export function ChartBoard({ items }: { items: BoardItem[] }) {
 }
 
 function SortableChart({ item, editing }: { item: BoardItem; editing: boolean }) {
+  const t = useT();
   const { attributes, listeners, setNodeRef, setActivatorNodeRef, transform, transition, isDragging } =
     useSortable({ id: item.id, disabled: !editing });
 

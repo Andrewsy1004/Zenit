@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
 
+import { getDictionary } from "@/lib";
+
 import {
   ALL_DAYS,
   completionRate,
@@ -12,6 +14,8 @@ import {
   minutesPerWeek,
   weekStart,
 } from "./domain";
+
+const msg = getDictionary("es").habits;
 
 describe("currentStreak", () => {
   it("cuenta días seguidos hasta hoy", () => {
@@ -86,7 +90,9 @@ describe("hábitos con días programados (L, W, V)", () => {
   const MWF = [1, 3, 5];
 
   it("los días de descanso no cortan la racha", () => {
-    expect(currentStreak(["2026-12-02", "2026-12-04", "2026-12-07", "2026-12-09"], "2026-12-10", MWF)).toBe(4);
+    expect(currentStreak(["2026-12-02", "2026-12-04", "2026-12-07", "2026-12-09"], "2026-12-10", MWF)).toBe(
+      4,
+    );
   });
 
   it("faltar un día programado corta la racha", () => {
@@ -108,15 +114,15 @@ describe("hábitos con días programados (L, W, V)", () => {
   });
 
   it("constancia sobre días programados", () => {
-    expect(completionRate(["2026-12-07", "2026-12-08", "2026-12-09"], "2026-12-07", "2026-12-13", MWF)).toBeCloseTo(
-      2 / 3,
-    );
+    expect(
+      completionRate(["2026-12-07", "2026-12-08", "2026-12-09"], "2026-12-07", "2026-12-13", MWF),
+    ).toBeCloseTo(2 / 3);
   });
 
   it("formatea el horario", () => {
-    expect(formatSchedule(MWF)).toBe("L · W · V");
-    expect(formatSchedule([0, 6])).toBe("S · D");
-    expect(formatSchedule(ALL_DAYS)).toBe("Todos los días");
+    expect(formatSchedule(MWF, msg)).toBe("L · W · V");
+    expect(formatSchedule([0, 6], msg)).toBe("S · D");
+    expect(formatSchedule(ALL_DAYS, msg)).toBe("Todos los días");
     expect(isScheduled("2026-12-12", MWF)).toBe(false);
   });
 });

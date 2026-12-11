@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useCallback, useState, useTransition } from "react";
 
 import { Button, Card, EmptyState } from "@/components/ui";
-import { addDays, cn, t } from "@/lib";
+import { addDays, cn, useT } from "@/lib";
 
 import { setHabitArchived } from "../actions";
 import { currentStreak, formatMinutes, formatSchedule, isScheduled } from "../domain";
@@ -12,10 +12,9 @@ import type { HabitDTO } from "../types";
 
 import { CheckInForm } from "./check-in-form";
 
-const msg = t.habits;
-
 /** Lista de hábitos activos con el registro de hoy, más los archivados al final. */
 export function TodayBoard({ habits, today }: { habits: HabitDTO[]; today: string }) {
+  const msg = useT().habits;
   const active = habits.filter((h) => !h.archived);
   const archived = habits.filter((h) => h.archived);
 
@@ -40,6 +39,7 @@ export function TodayBoard({ habits, today }: { habits: HabitDTO[]; today: strin
 }
 
 function TodayRow({ habit, today }: { habit: HabitDTO; today: string }) {
+  const msg = useT().habits;
   const [mode, setMode] = useState<"view" | "today" | "other">("view");
   const close = useCallback(() => setMode("view"), []);
   const checkIn = habit.checkIns.find((c) => c.date === today);
@@ -68,7 +68,7 @@ function TodayRow({ habit, today }: { habit: HabitDTO; today: string }) {
           <p className="text-muted mt-0.5 text-xs">
             {msg.streak}: {msg.days(streak)}
             {habit.targetMinutes ? ` · ${msg.target(habit.targetMinutes)}` : ""}
-            {` · ${formatSchedule(habit.scheduleDays)}`}
+            {` · ${formatSchedule(habit.scheduleDays, msg)}`}
           </p>
         </div>
         <span
@@ -115,6 +115,7 @@ function TodayRow({ habit, today }: { habit: HabitDTO; today: string }) {
 }
 
 function ArchivedList({ habits }: { habits: HabitDTO[] }) {
+  const msg = useT().habits;
   const [pending, startTransition] = useTransition();
   return (
     <details className="text-sm">

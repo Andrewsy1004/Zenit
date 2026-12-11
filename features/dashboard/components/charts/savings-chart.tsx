@@ -3,15 +3,16 @@
 import { Bar } from "react-chartjs-2";
 
 import { baseOptions, ChartCard, LegendItem, useChartPalette } from "@/components/charts";
-import { formatMoney, formatMoneyCompact, formatMonth, t } from "@/lib";
+import { formatMoney, formatMoneyCompact, formatMonth, useIntlLocale, useT } from "@/lib";
 
 import type { MonthPoint } from "../../domain";
 
-const pct = (value: number) =>
-  new Intl.NumberFormat("es-CO", { style: "percent", maximumFractionDigits: 0 }).format(value);
-
 /** Ahorro neto por mes: azul si ahorraste, rojo si gastaste más de lo que entró. */
 export function SavingsChart({ series }: { series: MonthPoint[] }) {
+  const t = useT();
+  const locale = useIntlLocale();
+  const percent = new Intl.NumberFormat(locale, { style: "percent", maximumFractionDigits: 0 });
+  const pct = (value: number) => percent.format(value);
   const p = useChartPalette();
   const base = baseOptions(p);
   const rate = (s: MonthPoint) => (s.income > 0 ? pct(s.balance / s.income) : "—");
@@ -28,7 +29,7 @@ export function SavingsChart({ series }: { series: MonthPoint[] }) {
       }
       table={{
         headers: [t.dashboard.month, t.dashboard.savings, t.dashboard.savingsRate],
-        rows: series.map((s) => [formatMonth(s.month), formatMoney(s.balance), rate(s)]),
+        rows: series.map((s) => [formatMonth(s.month, {}, locale), formatMoney(s.balance), rate(s)]),
       }}
     >
       <div className="h-64 sm:h-72">
@@ -36,7 +37,7 @@ export function SavingsChart({ series }: { series: MonthPoint[] }) {
           role="img"
           aria-label={t.dashboard.charts.savingsByMonth}
           data={{
-            labels: series.map((s) => formatMonth(s.month, { short: true })),
+            labels: series.map((s) => formatMonth(s.month, { short: true }, locale)),
             datasets: [
               {
                 label: t.dashboard.savings,
@@ -68,7 +69,7 @@ export function SavingsChart({ series }: { series: MonthPoint[] }) {
               tooltip: {
                 ...base.plugins.tooltip,
                 callbacks: {
-                  title: (items) => formatMonth(series[items[0].dataIndex].month),
+                  title: (items) => formatMonth(series[items[0].dataIndex].month, {}, locale),
                   label: (item) => {
                     const s = series[item.dataIndex];
                     const verb = s.balance >= 0 ? t.dashboard.close.saved : t.dashboard.close.overspent;

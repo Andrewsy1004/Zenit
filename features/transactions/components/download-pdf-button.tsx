@@ -2,10 +2,11 @@
 
 import { useSearchParams } from "next/navigation";
 
-import { cn, t } from "@/lib";
+import { cn, useT } from "@/lib";
 
 /** Descarga el extracto PDF con los filtros activos de la URL y la zona horaria del navegador. */
 export function DownloadPdfButton({ className }: { className?: string }) {
+  const t = useT();
   const searchParams = useSearchParams();
 
   function href() {

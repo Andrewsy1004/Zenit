@@ -4,7 +4,7 @@ import { useActionState, useEffect, useRef, useState } from "react";
 
 import { Button, Field, FormMessage, Input, Select } from "@/components/ui";
 import type { CategoryDTO } from "@/features/categories";
-import { initialActionState, t, TRANSACTION_TYPES, type TransactionType } from "@/lib";
+import { initialActionState, TRANSACTION_TYPES, type TransactionType, useT } from "@/lib";
 
 import { createTransaction } from "../actions";
 
@@ -15,6 +15,7 @@ type Props = {
 };
 
 export function TransactionForm({ categories, today }: Props) {
+  const t = useT();
   const [state, action, pending] = useActionState(createTransaction, initialActionState);
   const [type, setType] = useState<TransactionType>("EXPENSE");
   const formRef = useRef<HTMLFormElement>(null);
@@ -43,7 +44,7 @@ export function TransactionForm({ categories, today }: Props) {
           </Select>
         )}
       </Field>
-      <Field label={t.transactions.amount} errors={errors?.amount} hint="Ej. 1.250.000">
+      <Field label={t.transactions.amount} errors={errors?.amount} hint={t.transactions.amountHint}>
         {(p) => <Input {...p} name="amount" inputMode="decimal" required autoComplete="off" />}
       </Field>
       <Field label={t.transactions.date} errors={errors?.date}>

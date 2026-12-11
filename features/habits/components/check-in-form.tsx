@@ -3,7 +3,7 @@
 import { useActionState, useEffect, useTransition } from "react";
 
 import { Button, Field, FormMessage, Input } from "@/components/ui";
-import { cn, initialActionState, t } from "@/lib";
+import { cn, initialActionState, useT } from "@/lib";
 
 import { deleteCheckIn, saveCheckIn } from "../actions";
 import type { HabitCheckInDTO } from "../types";
@@ -41,6 +41,7 @@ export function CheckInForm({
   const [state, action, pending] = useActionState(saveCheckIn, initialActionState);
   const [removing, startRemove] = useTransition();
   const errors = state.status === "error" ? state.fieldErrors : undefined;
+  const t = useT();
   const msg = t.habits;
   const busy = pending || removing;
 

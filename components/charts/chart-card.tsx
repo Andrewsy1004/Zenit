@@ -1,7 +1,9 @@
+"use client";
+
 import type { ReactNode } from "react";
 
 import { Card, CardTitle } from "@/components/ui";
-import { t } from "@/lib";
+import { useT } from "@/lib";
 
 type Props = {
   title: string;
@@ -15,6 +17,7 @@ type Props = {
 };
 
 export function ChartCard({ title, hint, legend, table, children, className }: Props) {
+  const t = useT();
   return (
     <Card className={className}>
       <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-2">

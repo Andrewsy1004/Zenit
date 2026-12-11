@@ -4,9 +4,8 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 
 import { Logo } from "@/components/brand";
-import { t } from "@/lib";
-
-const l = t.landing;
+import { LanguageSelect } from "@/components/i18n";
+import { useT } from "@/lib";
 
 // Cerca del inicio la barra siempre se ve; más abajo se oculta al bajar y reaparece al subir.
 const TOP_ZONE = 80;
@@ -14,6 +13,8 @@ const SOLID_AFTER = 16;
 const DELTA = 4;
 
 export function SiteNav() {
+  const t = useT();
+  const l = t.landing;
   const [hidden, setHidden] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const lastY = useRef(0);
@@ -81,10 +82,10 @@ export function SiteNav() {
         }`}
       >
         <nav
-          aria-label="Principal"
+          aria-label={t.nav.main}
           className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-6 px-4 sm:px-6"
         >
-          <Link href="/" aria-label="Zenit, inicio">
+          <Link href="/" aria-label={t.nav.home}>
             <Logo className="text-lg" />
           </Link>
           <div className="flex items-center gap-6">
@@ -106,6 +107,7 @@ export function SiteNav() {
             >
               {l.navHowItWorks}
             </a>
+            <LanguageSelect variant="landing" />
             <Link
               href="/resumen"
               className="rounded-full border border-white/15 bg-white/5 px-4 py-1.5 text-sm font-medium backdrop-blur transition hover:bg-white/10"

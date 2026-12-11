@@ -1,11 +1,13 @@
 import Link from "next/link";
 
-import { cn, t } from "@/lib";
+import { cn } from "@/lib";
+import { getT } from "@/lib/server";
 
 import { MONTH_PRESETS, type DashboardPeriod } from "../schemas";
 
 /** Filtros en una fila sobre los gráficos; viven en la URL (RF-05). */
-export function PeriodFilter({ period }: { period: DashboardPeriod }) {
+export async function PeriodFilter({ period }: { period: DashboardPeriod }) {
+  const t = await getT();
   const href = (next: Partial<{ months: number; by: string }>) => {
     const params = new URLSearchParams();
     const months = next.months ?? period.months;

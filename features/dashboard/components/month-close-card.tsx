@@ -1,20 +1,21 @@
 import { Card } from "@/components/ui";
-import { cn, formatMoney, formatMonth, t } from "@/lib";
+import { cn, formatMoney, formatMonth } from "@/lib";
+import { getIntlLocale, getT } from "@/lib/server";
 
 import type { MonthClose } from "../domain";
 
-const pct = (value: number) =>
-  new Intl.NumberFormat("es-CO", { style: "percent", maximumFractionDigits: 0 }).format(value);
-const c = t.dashboard.close;
-
 /** "¿Cómo termina el mes?": veredicto de ahorro, ritmo de gasto, proyección y comparación. */
-export function MonthCloseCard({ close }: { close: MonthClose }) {
-  const monthName = formatMonth(close.month);
+export async function MonthCloseCard({ close }: { close: MonthClose }) {
+  const [t, locale] = await Promise.all([getT(), getIntlLocale()]);
+  const c = t.dashboard.close;
+  const percent = new Intl.NumberFormat(locale, { style: "percent", maximumFractionDigits: 0 });
+  const pct = (value: number) => percent.format(value);
+  const monthName = formatMonth(close.month, {}, locale);
   const saved = close.savings >= 0;
   const spentShare = close.income > 0 ? close.expense / close.income : null;
   const dayShare = close.daysElapsed / close.daysInMonth;
   const verdict = close.isCurrent ? (saved ? c.onTrack : c.offTrack) : saved ? c.saved : c.overspent;
-  const prevName = close.previous ? formatMonth(close.previous.month) : null;
+  const prevName = close.previous ? formatMonth(close.previous.month, {}, locale) : null;
 
   return (
     <Card className="grid gap-6 lg:grid-cols-[1.2fr_1fr]">

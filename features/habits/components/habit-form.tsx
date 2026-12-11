@@ -3,7 +3,7 @@
 import { useActionState, useEffect, useRef } from "react";
 
 import { Button, Field, FormMessage, Input } from "@/components/ui";
-import { cn, initialActionState, t } from "@/lib";
+import { cn, initialActionState, useT } from "@/lib";
 
 import { createHabit, updateHabit } from "../actions";
 import { ALL_DAYS } from "../domain";
@@ -32,6 +32,7 @@ export function HabitForm({ habit, onDone }: Props) {
   );
   const formRef = useRef<HTMLFormElement>(null);
   const errors = state.status === "error" ? state.fieldErrors : undefined;
+  const t = useT();
   const msg = t.habits;
 
   useEffect(() => {

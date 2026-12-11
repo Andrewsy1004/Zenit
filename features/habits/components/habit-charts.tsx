@@ -4,17 +4,17 @@ import { Bar, Line } from "react-chartjs-2";
 
 import { baseOptions, ChartCard, LegendItem, useChartPalette } from "@/components/charts";
 import { EmptyState } from "@/components/ui";
-import { addDays, daysBetween, formatDate, formatDay, t } from "@/lib";
+import { addDays, daysBetween, formatDate, formatDay, useIntlLocale, useT } from "@/lib";
 
 import { completionRate, formatMinutes, minutesPerDay, minutesPerWeek } from "../domain";
 import type { HabitDTO } from "../types";
 
-const msg = t.habits.charts;
 const DAYS = 30;
 const WEEKS = 12;
 
 /** Gráficos de la sección Hábitos: minutos por día, por semana y constancia por hábito. */
 export function HabitCharts({ habits, today }: { habits: HabitDTO[]; today: string }) {
+  const msg = useT().habits.charts;
   const withData = habits.filter((h) => h.checkIns.length > 0);
   if (withData.length === 0) return <EmptyState title={msg.noData} />;
 
@@ -30,6 +30,8 @@ export function HabitCharts({ habits, today }: { habits: HabitDTO[]; today: stri
 type ChartProps = { habits: HabitDTO[]; today: string; className?: string };
 
 function MinutesPerDayChart({ habits, today, className }: ChartProps) {
+  const msg = useT().habits.charts;
+  const locale = useIntlLocale();
   const p = useChartPalette();
   const base = baseOptions(p);
   const from = addDays(today, -(DAYS - 1));
@@ -46,7 +48,7 @@ function MinutesPerDayChart({ habits, today, className }: ChartProps) {
       table={{
         headers: [msg.day, ...habits.map((h) => h.name), msg.total],
         rows: days.map((day, i) => [
-          formatDate(day),
+          formatDate(day, locale),
           ...series.map((s) => formatMinutes(s.values[i])),
           formatMinutes(totals[i]),
         ]),
@@ -57,7 +59,7 @@ function MinutesPerDayChart({ habits, today, className }: ChartProps) {
           role="img"
           aria-label={msg.minutesPerDay}
           data={{
-            labels: days.map((day) => formatDay(day)),
+            labels: days.map((day) => formatDay(day, locale)),
             datasets: series.map((s) => ({
               label: s.habit.name,
               data: s.values,
@@ -93,7 +95,7 @@ function MinutesPerDayChart({ habits, today, className }: ChartProps) {
                 ...base.plugins.tooltip,
                 filter: (item) => Number(item.raw) > 0,
                 callbacks: {
-                  title: (items) => (items[0] ? formatDate(days[items[0].dataIndex]) : ""),
+                  title: (items) => (items[0] ? formatDate(days[items[0].dataIndex], locale) : ""),
                   label: (item) => ` ${item.dataset.label}: ${formatMinutes(Number(item.raw))}`,
                   footer: (items) =>
                     items[0] ? `${msg.total}: ${formatMinutes(totals[items[0].dataIndex])}` : "",
@@ -108,6 +110,8 @@ function MinutesPerDayChart({ habits, today, className }: ChartProps) {
 }
 
 function MinutesPerWeekChart({ habits, today, className }: ChartProps) {
+  const msg = useT().habits.charts;
+  const locale = useIntlLocale();
   const p = useChartPalette();
   const base = baseOptions(p);
   const all = habits.flatMap((h) => h.checkIns);
@@ -120,7 +124,7 @@ function MinutesPerWeekChart({ habits, today, className }: ChartProps) {
       hint={msg.minutesPerWeekHint}
       table={{
         headers: [msg.week, msg.total],
-        rows: weeks.map((w, i) => [formatDate(w), formatMinutes(values[i])]),
+        rows: weeks.map((w, i) => [formatDate(w, locale), formatMinutes(values[i])]),
       }}
     >
       <div className="h-56 sm:h-64">
@@ -128,7 +132,7 @@ function MinutesPerWeekChart({ habits, today, className }: ChartProps) {
           role="img"
           aria-label={msg.minutesPerWeek}
           data={{
-            labels: weeks.map((w) => formatDay(w)),
+            labels: weeks.map((w) => formatDay(w, locale)),
             datasets: [
               {
                 label: msg.total,
@@ -163,7 +167,7 @@ function MinutesPerWeekChart({ habits, today, className }: ChartProps) {
               tooltip: {
                 ...base.plugins.tooltip,
                 callbacks: {
-                  title: (items) => (items[0] ? formatDate(weeks[items[0].dataIndex]) : ""),
+                  title: (items) => (items[0] ? formatDate(weeks[items[0].dataIndex], locale) : ""),
                   label: (item) => ` ${formatMinutes(Number(item.raw))}`,
                 },
               },
@@ -176,6 +180,7 @@ function MinutesPerWeekChart({ habits, today, className }: ChartProps) {
 }
 
 function CompletionChart({ habits, today, className }: ChartProps) {
+  const msg = useT().habits.charts;
   const p = useChartPalette();
   const base = baseOptions(p);
   const from = addDays(today, -(DAYS - 1));

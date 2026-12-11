@@ -19,8 +19,9 @@ export {
   longestStreak,
   minutesPerDay,
   minutesPerWeek,
+  weekdaysMondayFirst,
   weekStart,
 } from "./domain";
-export { checkInInputSchema, habitInputSchema } from "./schemas";
+export { habitSchemas } from "./schemas";
 export type { CheckInInput, HabitInput } from "./schemas";
 export type { HabitCheckInDTO, HabitDTO } from "./types";

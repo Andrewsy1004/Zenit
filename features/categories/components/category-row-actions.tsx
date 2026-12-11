@@ -3,13 +3,14 @@
 import { useState, useTransition } from "react";
 
 import { Button } from "@/components/ui";
-import { t } from "@/lib";
+import { useT } from "@/lib";
 
 import { deleteCategory, setCategoryArchived } from "../actions";
 
 /** Eliminar; si tiene movimientos, ofrece archivar (RF-03). */
 export function CategoryRowActions({ id, archived }: { id: string; archived: boolean }) {
   const [pending, startTransition] = useTransition();
+  const t = useT();
   const [error, setError] = useState<string | null>(null);
 
   const run = (fn: () => Promise<{ status: string; message?: string }>) =>

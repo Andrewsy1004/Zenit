@@ -3,12 +3,13 @@
 import { useActionState, useEffect, useRef } from "react";
 
 import { Button, Field, FormMessage, Input } from "@/components/ui";
-import { initialActionState, t } from "@/lib";
+import { initialActionState, useT } from "@/lib";
 
 import { createGroup } from "../actions";
 
 export function GroupForm() {
   const [state, action, pending] = useActionState(createGroup, initialActionState);
+  const t = useT();
   const formRef = useRef<HTMLFormElement>(null);
   const errors = state.status === "error" ? state.fieldErrors : undefined;
 

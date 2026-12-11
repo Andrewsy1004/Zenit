@@ -2,20 +2,9 @@
 
 import type { ReactNode } from "react";
 
-import { ACCENTS, cn, saveTheme, THEME_MODES, TONES, type Accent, type ThemeMode, type Tone } from "@/lib";
+import { ACCENTS, cn, saveTheme, THEME_MODES, TONES, useT } from "@/lib";
 
 import { useThemePrefs } from "./use-theme";
-
-const MODE_LABELS: Record<ThemeMode, string> = { system: "Sistema", light: "Claro", dark: "Oscuro" };
-const ACCENT_LABELS: Record<Accent, string> = {
-  indigo: "Índigo",
-  violet: "Violeta",
-  blue: "Azul",
-  teal: "Verde azulado",
-  pink: "Rosa",
-  amber: "Ámbar",
-};
-const TONE_LABELS: Record<Tone, string> = { slate: "Pizarra", zinc: "Neutro", stone: "Cálido" };
 
 const iconProps = {
   "aria-hidden": true,
@@ -28,7 +17,7 @@ const iconProps = {
   className: "size-4 shrink-0",
 } as const;
 
-const MODE_ICONS: Record<ThemeMode, ReactNode> = {
+const MODE_ICONS: Record<(typeof THEME_MODES)[number], ReactNode> = {
   system: (
     <svg {...iconProps}>
       <rect x="3" y="4" width="18" height="12" rx="2" />
@@ -51,10 +40,11 @@ const MODE_ICONS: Record<ThemeMode, ReactNode> = {
 /** Selector compacto Sistema / Claro / Oscuro (menú de usuario). */
 export function ThemeModeSwitch({ showLabels = false }: { showLabels?: boolean }) {
   const { mode } = useThemePrefs();
+  const t = useT().theme;
   return (
     <div
       role="radiogroup"
-      aria-label="Tema"
+      aria-label={t.title}
       className="border-border bg-background flex rounded-lg border p-0.5 text-sm"
     >
       {THEME_MODES.map((m) => (
@@ -63,8 +53,8 @@ export function ThemeModeSwitch({ showLabels = false }: { showLabels?: boolean }
           type="button"
           role="radio"
           aria-checked={mode === m}
-          aria-label={showLabels ? undefined : MODE_LABELS[m]}
-          title={MODE_LABELS[m]}
+          aria-label={showLabels ? undefined : t.modes[m]}
+          title={t.modes[m]}
           onClick={() => saveTheme({ mode: m })}
           className={cn(
             "flex flex-1 items-center justify-center gap-2 rounded-md px-3 py-1.5 transition",
@@ -73,7 +63,7 @@ export function ThemeModeSwitch({ showLabels = false }: { showLabels?: boolean }
           )}
         >
           {MODE_ICONS[m]}
-          {showLabels && <span>{MODE_LABELS[m]}</span>}
+          {showLabels && <span>{t.modes[m]}</span>}
         </button>
       ))}
     </div>
@@ -83,15 +73,16 @@ export function ThemeModeSwitch({ showLabels = false }: { showLabels?: boolean }
 /** Panel completo de apariencia: modo, color de acento y tono base, con vista previa. */
 export function ThemeSettings() {
   const prefs = useThemePrefs();
+  const t = useT().theme;
 
   return (
     <div className="flex flex-col gap-6">
-      <Section title="Tema" hint="Sistema sigue la configuración de tu dispositivo.">
+      <Section title={t.title} hint={t.titleHint}>
         <ThemeModeSwitch showLabels />
       </Section>
 
-      <Section title="Color de acento" hint="Botones, enlaces activos y resaltados.">
-        <div role="radiogroup" aria-label="Color de acento" className="flex flex-wrap gap-3">
+      <Section title={t.accent} hint={t.accentHint}>
+        <div role="radiogroup" aria-label={t.accent} className="flex flex-wrap gap-3">
           {ACCENTS.map((accent) => {
             const checked = prefs.accent === accent;
             return (
@@ -100,8 +91,8 @@ export function ThemeSettings() {
                 type="button"
                 role="radio"
                 aria-checked={checked}
-                aria-label={ACCENT_LABELS[accent]}
-                title={ACCENT_LABELS[accent]}
+                aria-label={t.accents[accent]}
+                title={t.accents[accent]}
                 data-accent={accent}
                 onClick={() => saveTheme({ accent })}
                 className={cn(
@@ -121,8 +112,8 @@ export function ThemeSettings() {
         </div>
       </Section>
 
-      <Section title="Tono de fondo" hint="Neutros de fondo, tarjetas y texto.">
-        <div role="radiogroup" aria-label="Tono de fondo" className="grid grid-cols-3 gap-3">
+      <Section title={t.tone} hint={t.toneHint}>
+        <div role="radiogroup" aria-label={t.tone} className="grid grid-cols-3 gap-3">
           {TONES.map((tone) => {
             const checked = prefs.tone === tone;
             return (
@@ -151,9 +142,7 @@ export function ThemeSettings() {
                   </span>
                   <span className="bg-foreground/70 h-1.5 w-2/3 rounded-full" />
                 </span>
-                <span className={cn("px-1", checked ? "font-medium" : "text-muted")}>
-                  {TONE_LABELS[tone]}
-                </span>
+                <span className={cn("px-1", checked ? "font-medium" : "text-muted")}>{t.tones[tone]}</span>
               </button>
             );
           })}

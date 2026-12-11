@@ -3,13 +3,14 @@
 import { useActionState, useEffect, useRef } from "react";
 
 import { Button, Field, FormMessage, Input, Select } from "@/components/ui";
-import { initialActionState, t, TRANSACTION_TYPES } from "@/lib";
+import { initialActionState, TRANSACTION_TYPES, useT } from "@/lib";
 
 import { createCategory } from "../actions";
 import type { CategoryGroupDTO } from "../types";
 
 export function CategoryForm({ groups }: { groups: CategoryGroupDTO[] }) {
   const [state, action, pending] = useActionState(createCategory, initialActionState);
+  const t = useT();
   const formRef = useRef<HTMLFormElement>(null);
   const errors = state.status === "error" ? state.fieldErrors : undefined;
 

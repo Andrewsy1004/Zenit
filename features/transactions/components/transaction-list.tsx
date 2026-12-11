@@ -1,11 +1,13 @@
 import { EmptyState } from "@/components/ui";
-import { cn, formatDate, formatMoney, t } from "@/lib";
+import { cn, formatDate, formatMoney } from "@/lib";
+import { getIntlLocale, getT } from "@/lib/server";
 
 import type { TransactionDTO } from "../types";
 
 import { DeleteTransactionButton } from "./delete-transaction-button";
 
-export function TransactionList({ transactions }: { transactions: TransactionDTO[] }) {
+export async function TransactionList({ transactions }: { transactions: TransactionDTO[] }) {
+  const [t, locale] = await Promise.all([getT(), getIntlLocale()]);
   if (transactions.length === 0) {
     return <EmptyState title={t.transactions.empty} description={t.transactions.emptyAction} />;
   }
@@ -24,7 +26,7 @@ export function TransactionList({ transactions }: { transactions: TransactionDTO
             <div className="min-w-0 flex-1">
               <p className="truncate font-medium">{tx.category.name}</p>
               <p className="text-muted truncate text-xs">
-                {formatDate(tx.date)}
+                {formatDate(tx.date, locale)}
                 {tx.description && ` · ${tx.description}`}
               </p>
             </div>
@@ -51,14 +53,14 @@ export function TransactionList({ transactions }: { transactions: TransactionDTO
                 {t.transactions.amount}
               </th>
               <th scope="col" className="px-4 py-2">
-                <span className="sr-only">Acciones</span>
+                <span className="sr-only">{t.transactions.actions}</span>
               </th>
             </tr>
           </thead>
           <tbody className="divide-border divide-y">
             {transactions.map((tx) => (
               <tr key={tx.id}>
-                <td className="px-4 py-2 whitespace-nowrap">{formatDate(tx.date)}</td>
+                <td className="px-4 py-2 whitespace-nowrap">{formatDate(tx.date, locale)}</td>
                 <td className="px-4 py-2">
                   <span className="inline-flex items-center gap-2">
                     <span

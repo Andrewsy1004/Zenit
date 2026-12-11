@@ -5,18 +5,19 @@ import { useRef, useState } from "react";
 import { Doughnut } from "react-chartjs-2";
 
 import { baseOptions, ChartCard, useChartPalette } from "@/components/charts";
-import { cn, formatMoney, t } from "@/lib";
+import { cn, formatMoney, useIntlLocale, useT } from "@/lib";
 
 import type { Slice } from "../../domain";
-
-const pct = (value: number) =>
-  new Intl.NumberFormat("es-CO", { style: "percent", maximumFractionDigits: 1 }).format(value);
 
 /**
  * Dona de gastos. Los colores son los de cada categoría/grupo (siguen a la entidad).
  * La leyenda es una lista HTML con monto y %; clic en una fila la oculta/muestra.
  */
 export function ExpenseBreakdownChart({ slices, title }: { slices: Slice[]; title: string }) {
+  const t = useT();
+  const locale = useIntlLocale();
+  const percent = new Intl.NumberFormat(locale, { style: "percent", maximumFractionDigits: 1 });
+  const pct = (value: number) => percent.format(value);
   const p = useChartPalette();
   const base = baseOptions(p);
   const chartRef = useRef<Chart<"doughnut"> | null>(null);

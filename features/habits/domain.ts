@@ -1,5 +1,5 @@
 // Métricas de hábitos. Funciones puras sobre fechas YYYY-MM-DD (UTC, como el resto de la app).
-import { addDays, daysBetween, fromIsoDate, t } from "@/lib";
+import { addDays, type Dictionary, daysBetween, fromIsoDate } from "@/lib";
 
 type DatedMinutes = { date: string; minutes: number };
 type Schedule = readonly number[];
@@ -20,11 +20,11 @@ export function isScheduled(date: string, schedule: Schedule = ALL_DAYS): boolea
 }
 
 /** "Todos los días" o "L · W · V". */
-export function formatSchedule(schedule: Schedule): string {
+export function formatSchedule(schedule: Schedule, msg: Dictionary["habits"]): string {
   const set = new Set(schedule);
-  if (ALL_DAYS.every((d) => set.has(d))) return t.habits.everyDay;
+  if (ALL_DAYS.every((d) => set.has(d))) return msg.everyDay;
   return MONDAY_FIRST.filter((d) => set.has(d))
-    .map((d) => t.habits.weekdayShort[d])
+    .map((d) => msg.weekdayShort[d])
     .join(" · ");
 }
 
@@ -71,6 +71,11 @@ export function minutesPerDay(checkIns: DatedMinutes[], from: string, to: string
   const byDay = new Map<string, number>();
   for (const c of checkIns) byDay.set(c.date, (byDay.get(c.date) ?? 0) + c.minutes);
   return daysBetween(from, to).map((day) => byDay.get(day) ?? 0);
+}
+
+/** Etiquetas cortas de lunes a domingo (calendario, selector de días). */
+export function weekdaysMondayFirst(msg: Dictionary["habits"]): string[] {
+  return MONDAY_FIRST.map((d) => msg.weekdayShort[d]);
 }
 
 /** Lunes de la semana de `date`. */

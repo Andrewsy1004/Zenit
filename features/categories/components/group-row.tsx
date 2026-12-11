@@ -3,7 +3,7 @@
 import { useActionState, useState, useTransition } from "react";
 
 import { Button, Field, Input } from "@/components/ui";
-import { initialActionState, t } from "@/lib";
+import { initialActionState, useT } from "@/lib";
 
 import { deleteGroup, updateGroup } from "../actions";
 import type { CategoryGroupDTO } from "../types";
@@ -22,6 +22,7 @@ export function GroupRow({ group }: { group: CategoryGroupDTO }) {
 function GroupView({ group, onEdit }: { group: CategoryGroupDTO; onEdit: () => void }) {
   const [pending, startTransition] = useTransition();
   const [error, setError] = useState<string | null>(null);
+  const t = useT();
 
   const remove = () =>
     startTransition(async () => {
@@ -61,6 +62,7 @@ function GroupEditForm({ group, onDone }: { group: CategoryGroupDTO; onDone: () 
     initialActionState,
   );
   const errors = state.status === "error" ? state.fieldErrors : undefined;
+  const t = useT();
 
   return (
     <form action={action} className="flex flex-col gap-2" noValidate>

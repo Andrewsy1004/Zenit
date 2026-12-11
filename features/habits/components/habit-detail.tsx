@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { useCallback, useState, useTransition } from "react";
 
 import { Button, Card, CardTitle } from "@/components/ui";
-import { addDays, cn, formatDate, t } from "@/lib";
+import { addDays, cn, formatDate, useIntlLocale, useT } from "@/lib";
 
 import { deleteHabit, setHabitArchived } from "../actions";
 import {
@@ -15,6 +15,7 @@ import {
   formatSchedule,
   isScheduled,
   longestStreak,
+  weekdaysMondayFirst,
   weekStart,
 } from "../domain";
 import type { HabitCheckInDTO, HabitDTO } from "../types";
@@ -22,12 +23,13 @@ import type { HabitCheckInDTO, HabitDTO } from "../types";
 import { CheckInForm } from "./check-in-form";
 import { HabitForm } from "./habit-form";
 
-const msg = t.habits;
 const CALENDAR_WEEKS = 18;
-const WEEKDAYS = ["L", "M", "W", "J", "V", "S", "D"];
 
 export function HabitDetail({ habit, today }: { habit: HabitDTO; today: string }) {
   const router = useRouter();
+  const t = useT();
+  const msg = t.habits;
+  const locale = useIntlLocale();
   const [editing, setEditing] = useState(false);
   const [selected, setSelected] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
@@ -72,7 +74,7 @@ export function HabitDetail({ habit, today }: { habit: HabitDTO; today: string }
             <h1 className="text-2xl font-semibold break-words">{habit.name}</h1>
             {habit.description && <p className="text-muted mt-1 text-sm break-words">{habit.description}</p>}
             <p className="text-muted mt-1 text-xs">
-              {formatSchedule(habit.scheduleDays)}
+              {formatSchedule(habit.scheduleDays, msg)}
               {habit.targetMinutes ? ` · ${msg.target(habit.targetMinutes)}` : ""}
             </p>
           </div>
@@ -120,7 +122,7 @@ export function HabitDetail({ habit, today }: { habit: HabitDTO; today: string }
             className="mt-4 scroll-mt-20"
             ref={(el) => el?.scrollIntoView({ block: "nearest", behavior: "smooth" })}
           >
-            <p className="mb-2 text-sm font-medium">{formatDate(selected)}</p>
+            <p className="mb-2 text-sm font-medium">{formatDate(selected, locale)}</p>
             <CheckInForm
               key={selected}
               habitId={habit.id}
@@ -168,6 +170,8 @@ type CalendarProps = {
  * Los días de descanso (no programados) llevan borde punteado.
  */
 function Calendar({ byDate, today, color, target, schedule, selected, onSelect }: CalendarProps) {
+  const msg = useT().habits;
+  const locale = useIntlLocale();
   const first = addDays(weekStart(today), -7 * (CALENDAR_WEEKS - 1));
   const weeks = Array.from({ length: CALENDAR_WEEKS }, (_, w) =>
     Array.from({ length: 7 }, (_, d) => addDays(first, w * 7 + d)),
@@ -186,8 +190,8 @@ function Calendar({ byDate, today, color, target, schedule, selected, onSelect }
     <div className="mt-4 overflow-x-auto">
       <div className="flex gap-1">
         <div className="text-muted grid grid-rows-7 gap-1 pr-1 text-[10px] leading-none">
-          {WEEKDAYS.map((d) => (
-            <span key={d} className="flex size-4 items-center">
+          {weekdaysMondayFirst(msg).map((d, i) => (
+            <span key={i} className="flex size-4 items-center">
               {d}
             </span>
           ))}
@@ -198,7 +202,7 @@ function Calendar({ byDate, today, color, target, schedule, selected, onSelect }
               const c = byDate.get(day);
               const future = day > today;
               const rest = !isScheduled(day, schedule);
-              const label = `${formatDate(day)}: ${c ? formatMinutes(c.minutes) : rest ? msg.restDay : msg.pending}`;
+              const label = `${formatDate(day, locale)}: ${c ? formatMinutes(c.minutes) : rest ? msg.restDay : msg.pending}`;
               return (
                 <button
                   key={day}
@@ -232,6 +236,8 @@ function Calendar({ byDate, today, color, target, schedule, selected, onSelect }
 }
 
 function History({ checkIns, onSelect }: { checkIns: HabitCheckInDTO[]; onSelect: (date: string) => void }) {
+  const msg = useT().habits;
+  const locale = useIntlLocale();
   if (checkIns.length === 0) return <p className="text-muted mt-2 text-sm">{msg.noHistory}</p>;
   return (
     <ul className="divide-border mt-2 max-h-96 divide-y overflow-y-auto text-sm">
@@ -243,7 +249,7 @@ function History({ checkIns, onSelect }: { checkIns: HabitCheckInDTO[]; onSelect
             className="hover:bg-background focus-visible:outline-ring flex w-full items-start gap-3 rounded px-1 py-2 text-left focus-visible:outline-2"
           >
             <div className="min-w-0 flex-1">
-              <p className="text-muted text-xs">{formatDate(c.date)}</p>
+              <p className="text-muted text-xs">{formatDate(c.date, locale)}</p>
               {c.comment && <p className="break-words whitespace-pre-line">{c.comment}</p>}
             </div>
             <span className="font-medium whitespace-nowrap tabular-nums">{formatMinutes(c.minutes)}</span>

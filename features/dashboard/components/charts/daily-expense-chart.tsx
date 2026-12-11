@@ -4,12 +4,14 @@ import type { TooltipItem, TooltipModel } from "chart.js";
 import { Bar } from "react-chartjs-2";
 
 import { baseOptions, ChartCard, LegendItem, useChartPalette } from "@/components/charts";
-import { formatDate, formatDay, formatMoney, formatMoneyCompact, t } from "@/lib";
+import { formatDate, formatDay, formatMoney, formatMoneyCompact, useIntlLocale, useT } from "@/lib";
 
 import type { DailyBreakdown } from "../../domain";
 
 /** Barras apiladas por día y categoría. */
 export function DailyExpenseChart({ data }: { data: DailyBreakdown }) {
+  const t = useT();
+  const locale = useIntlLocale();
   const p = useChartPalette();
   const base = baseOptions(p);
   const { days, series, totals } = data;
@@ -37,7 +39,7 @@ export function DailyExpenseChart({ data }: { data: DailyBreakdown }) {
       }
       table={{
         headers: [t.dashboard.charts.day, t.dashboard.charts.total, t.dashboard.charts.topCategory],
-        rows: days.map((day, i) => [formatDate(day), formatMoney(totals[i]), topCategory(i)]),
+        rows: days.map((day, i) => [formatDate(day, locale), formatMoney(totals[i]), topCategory(i)]),
       }}
     >
       <div className="h-64 sm:h-72">
@@ -45,7 +47,7 @@ export function DailyExpenseChart({ data }: { data: DailyBreakdown }) {
           role="img"
           aria-label={t.dashboard.charts.dailyExpense}
           data={{
-            labels: days.map((day) => formatDay(day)),
+            labels: days.map((day) => formatDay(day, locale)),
             datasets: series.map((s) => ({
               label: s.label,
               data: s.values,
@@ -83,7 +85,7 @@ export function DailyExpenseChart({ data }: { data: DailyBreakdown }) {
                 itemSort: (a, b) => Number(b.raw) - Number(a.raw),
                 callbacks: {
                   title(items) {
-                    return formatDate(days[hoveredDay(this, items)]);
+                    return formatDate(days[hoveredDay(this, items)], locale);
                   },
                   label: (item) => ` ${item.dataset.label}: ${formatMoney(Number(item.raw))}`,
                   footer(items) {

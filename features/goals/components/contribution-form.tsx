@@ -3,7 +3,7 @@
 import { useActionState, useEffect } from "react";
 
 import { Button, Field, FormMessage, Input } from "@/components/ui";
-import { initialActionState, t } from "@/lib";
+import { initialActionState, useT } from "@/lib";
 
 import { addContribution } from "../actions";
 
@@ -17,6 +17,7 @@ type Props = {
 export function ContributionForm({ goalId, kind, today, onDone }: Props) {
   const [state, action, pending] = useActionState(addContribution, initialActionState);
   const errors = state.status === "error" ? state.fieldErrors : undefined;
+  const t = useT();
   const msg = t.goals;
 
   useEffect(() => {

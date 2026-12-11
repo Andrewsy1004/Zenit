@@ -1,42 +1,48 @@
 import { z } from "zod";
 
-import { isIsoDate, parseMoneyInput, t, TRANSACTION_TYPES } from "@/lib";
+import { type Dictionary, isIsoDate, parseMoneyInput, TRANSACTION_TYPES } from "@/lib";
 
-const v = t.validation;
+/** Esquemas del formulario con los mensajes de validación en el idioma de `t`. */
+export function transactionSchemas(t: Dictionary) {
+  const v = t.validation;
 
-const isoDate = z.string().refine(isIsoDate, v.dateInvalid);
-
-/** Monto escrito por el usuario ("1.250.000,50") a unidades menores, > 0. */
-export const amountSchema = z
-  .string()
-  .trim()
-  .min(1, v.required)
-  .transform((value, ctx) => {
-    const minor = parseMoneyInput(value);
-    if (minor === null) {
-      ctx.addIssue({ code: "custom", message: v.amountInvalid });
-      return z.NEVER;
-    }
-    return minor;
-  })
-  .refine((minor) => minor > 0, v.amountPositive);
-
-export const transactionInputSchema = z.object({
-  type: z.enum(TRANSACTION_TYPES, { error: v.required }),
-  amount: amountSchema,
-  date: isoDate,
-  categoryId: z.string().min(1, v.required).max(64),
-  description: z
+  /** Monto escrito por el usuario ("1.250.000,50") a unidades menores, > 0. */
+  const amountSchema = z
     .string()
     .trim()
-    .max(140, v.tooLong(140))
-    .nullish()
-    .transform((value) => (value ? value : null)),
-});
+    .min(1, v.required)
+    .transform((value, ctx) => {
+      const minor = parseMoneyInput(value);
+      if (minor === null) {
+        ctx.addIssue({ code: "custom", message: v.amountInvalid });
+        return z.NEVER;
+      }
+      return minor;
+    })
+    .refine((minor) => minor > 0, v.amountPositive);
 
-export type TransactionInput = z.infer<typeof transactionInputSchema>;
+  const transactionInputSchema = z.object({
+    type: z.enum(TRANSACTION_TYPES, { error: v.required }),
+    amount: amountSchema,
+    date: z.string().refine(isIsoDate, v.dateInvalid),
+    categoryId: z.string().min(1, v.required).max(64),
+    description: z
+      .string()
+      .trim()
+      .max(140, v.tooLong(140))
+      .nullish()
+      .transform((value) => (value ? value : null)),
+  });
+
+  return { amountSchema, transactionInputSchema };
+}
+
+export type TransactionInput = z.infer<ReturnType<typeof transactionSchemas>["transactionInputSchema"]>;
 
 // ---------- Filtros (RF-05): viven en la URL ----------
+
+// Sin mensajes: un parámetro inválido se descarta, nunca se muestra un error.
+const isoDate = z.string().refine(isIsoDate);
 
 /** Un parámetro inválido se ignora en vez de romper la página (enlaces viejos o editados a mano). */
 const lenient = <T extends z.ZodType>(schema: T) => schema.optional().catch(undefined);

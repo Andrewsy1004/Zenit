@@ -3,12 +3,14 @@
 import { Bar } from "react-chartjs-2";
 
 import { baseOptions, ChartCard, LegendItem, useChartPalette } from "@/components/charts";
-import { formatMoney, formatMoneyCompact, formatMonth, t } from "@/lib";
+import { formatMoney, formatMoneyCompact, formatMonth, useIntlLocale, useT } from "@/lib";
 
 import type { MonthPoint } from "../../domain";
 
 /** Barras agrupadas por mes. */
 export function IncomeExpenseChart({ series }: { series: MonthPoint[] }) {
+  const t = useT();
+  const locale = useIntlLocale();
   const p = useChartPalette();
   const base = baseOptions(p);
 
@@ -24,7 +26,7 @@ export function IncomeExpenseChart({ series }: { series: MonthPoint[] }) {
       table={{
         headers: [t.dashboard.month, t.dashboard.income, t.dashboard.expense, t.dashboard.savings],
         rows: series.map((s) => [
-          formatMonth(s.month),
+          formatMonth(s.month, {}, locale),
           formatMoney(s.income),
           formatMoney(s.expense),
           formatMoney(s.balance),
@@ -36,7 +38,7 @@ export function IncomeExpenseChart({ series }: { series: MonthPoint[] }) {
           role="img"
           aria-label={t.dashboard.charts.incomeVsExpense}
           data={{
-            labels: series.map((s) => formatMonth(s.month, { short: true })),
+            labels: series.map((s) => formatMonth(s.month, { short: true }, locale)),
             datasets: [
               {
                 label: t.dashboard.income,
@@ -75,7 +77,7 @@ export function IncomeExpenseChart({ series }: { series: MonthPoint[] }) {
               tooltip: {
                 ...base.plugins.tooltip,
                 callbacks: {
-                  title: (items) => formatMonth(series[items[0].dataIndex].month),
+                  title: (items) => formatMonth(series[items[0].dataIndex].month, {}, locale),
                   label: (item) => ` ${item.dataset.label}: ${formatMoney(Number(item.raw))}`,
                   footer: (items) => {
                     const s = series[items[0].dataIndex];

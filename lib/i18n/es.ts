@@ -1,4 +1,4 @@
-// Textos de la UI centralizados. Para internacionalizar: añadir otro diccionario con la misma forma.
+// Textos de la UI en español: el idioma por defecto y la referencia de forma para los demás (ver types.ts).
 
 export const es = {
   app: {
@@ -105,6 +105,9 @@ export const es = {
     signOut: "Cerrar sesión",
     profile: "Mi perfil",
     userMenu: "Menú de usuario",
+    language: "Idioma",
+    home: "Zenit, inicio",
+    main: "Principal",
   },
   goals: {
     title: "Metas",
@@ -116,6 +119,7 @@ export const es = {
     description: "Descripción",
     descriptionPlaceholder: "¿Para qué es esta meta?",
     target: "Monto objetivo",
+    targetHint: "Ej. 5.000.000",
     startDate: "Fecha de inicio",
     targetDate: "Fecha límite",
     color: "Color",
@@ -252,6 +256,26 @@ export const es = {
     transactions: "Movimientos",
     categories: "Categorías",
     notAvailable: "No disponible",
+    appearance: "Apariencia",
+    appearanceHint: "Se guarda en este dispositivo y se aplica al instante.",
+  },
+  theme: {
+    title: "Tema",
+    titleHint: "Sistema sigue la configuración de tu dispositivo.",
+    modes: { system: "Sistema", light: "Claro", dark: "Oscuro" },
+    accent: "Color de acento",
+    accentHint: "Botones, enlaces activos y resaltados.",
+    accents: {
+      indigo: "Índigo",
+      violet: "Violeta",
+      blue: "Azul",
+      teal: "Verde azulado",
+      pink: "Rosa",
+      amber: "Ámbar",
+    },
+    tone: "Tono de fondo",
+    toneHint: "Neutros de fondo, tarjetas y texto.",
+    tones: { slate: "Pizarra", zinc: "Neutro", stone: "Cálido" },
   },
   auth: {
     title: "Inicia sesión en Zenit",
@@ -328,6 +352,19 @@ export const es = {
     categoryMismatch: "La categoría no corresponde al tipo elegido.",
     downloadPdf: "Descargar PDF",
     list: "Listado",
+    amountHint: "Ej. 1.250.000",
+    actions: "Acciones",
+    filters: {
+      toggle: "Filtros",
+      from: "Desde",
+      to: "Hasta",
+      allTypes: "Todos",
+      allCategories: "Todas",
+      allGroups: "Todos",
+      search: "Buscar",
+      apply: "Filtrar",
+      clear: "Limpiar",
+    },
   },
   statement: {
     title: "Extracto de movimientos",
@@ -420,5 +457,3 @@ export const es = {
     scheduleRequired: "Elige al menos un día.",
   },
 } as const;
-
-export type Dictionary = typeof es;

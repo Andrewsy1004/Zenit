@@ -2,12 +2,10 @@
 
 import { updateTag } from "next/cache";
 
-import { type ActionState, cacheTags, fromIsoDate, t, validationError } from "@/lib";
-import { db, requireUserId } from "@/lib/server";
+import { type ActionState, cacheTags, type Dictionary, fromIsoDate, validationError } from "@/lib";
+import { db, getRequestT, requireUserId } from "@/lib/server";
 
-import { transactionInputSchema, type TransactionInput } from "./schemas";
-
-const msg = t.transactions;
+import { transactionSchemas, type TransactionInput } from "./schemas";
 
 /** La categoría debe ser del usuario, estar activa y coincidir con el tipo del movimiento. */
 async function checkCategory(userId: string, input: TransactionInput, allowArchivedId?: string) {
@@ -28,22 +26,24 @@ const toData = (input: TransactionInput) => ({
   categoryId: input.categoryId,
 });
 
-const categoryError = (): ActionState => ({
+const categoryError = (t: Dictionary): ActionState => ({
   status: "error",
-  message: msg.categoryMismatch,
-  fieldErrors: { categoryId: [msg.categoryMismatch] },
+  message: t.transactions.categoryMismatch,
+  fieldErrors: { categoryId: [t.transactions.categoryMismatch] },
 });
 
 export async function createTransaction(_prev: ActionState, formData: FormData): Promise<ActionState> {
   const userId = await requireUserId();
+  const t = await getRequestT();
+  const { transactionInputSchema } = transactionSchemas(t);
   const parsed = transactionInputSchema.safeParse(Object.fromEntries(formData));
   if (!parsed.success) return validationError(parsed.error, t.common.validationError);
-  if (!(await checkCategory(userId, parsed.data))) return categoryError();
+  if (!(await checkCategory(userId, parsed.data))) return categoryError(t);
 
   await db.transaction.create({ data: { ...toData(parsed.data), userId } });
 
   updateTag(cacheTags.transactions(userId));
-  return { status: "success", message: msg.created };
+  return { status: "success", message: t.transactions.created };
 }
 
 export async function updateTransaction(
@@ -52,25 +52,28 @@ export async function updateTransaction(
   formData: FormData,
 ): Promise<ActionState> {
   const userId = await requireUserId();
+  const t = await getRequestT();
+  const { transactionInputSchema } = transactionSchemas(t);
   const parsed = transactionInputSchema.safeParse(Object.fromEntries(formData));
   if (!parsed.success) return validationError(parsed.error, t.common.validationError);
 
   const current = await db.transaction.findFirst({ where: { id, userId }, select: { categoryId: true } });
   if (!current) return { status: "error", message: t.common.genericError };
   // Editar un movimiento cuya categoría ya está archivada no debe obligar a cambiarla.
-  if (!(await checkCategory(userId, parsed.data, current.categoryId))) return categoryError();
+  if (!(await checkCategory(userId, parsed.data, current.categoryId))) return categoryError(t);
 
   await db.transaction.updateMany({ where: { id, userId }, data: toData(parsed.data) });
 
   updateTag(cacheTags.transactions(userId));
-  return { status: "success", message: msg.updated };
+  return { status: "success", message: t.transactions.updated };
 }
 
 export async function deleteTransaction(id: string): Promise<ActionState> {
   const userId = await requireUserId();
+  const t = await getRequestT();
   const { count } = await db.transaction.deleteMany({ where: { id, userId } });
   if (count === 0) return { status: "error", message: t.common.genericError };
 
   updateTag(cacheTags.transactions(userId));
-  return { status: "success", message: msg.deleted };
+  return { status: "success", message: t.transactions.deleted };
 }

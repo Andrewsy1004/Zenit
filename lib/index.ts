@@ -19,8 +19,21 @@ export {
   toMonthKey,
 } from "./dates";
 export { isForeignKeyViolation, isUniqueViolation } from "./db-errors";
-export { t } from "./i18n";
-export type { Dictionary } from "./i18n";
+export {
+  DEFAULT_LANG,
+  getDictionary,
+  INTL_LOCALES,
+  isLocale,
+  LOCALE_COOKIE,
+  LOCALE_COOKIE_MAX_AGE,
+  LOCALE_NAMES,
+  LOCALES,
+  matchAcceptLanguage,
+  stripLocalePrefix,
+} from "./i18n";
+export type { Dictionary, Locale } from "./i18n";
+// Hooks de idioma para Client Components.
+export { changeLocale, I18nProvider, useIntlLocale, useLocale, useT } from "./i18n/client";
 export {
   DEFAULT_CURRENCY,
   DEFAULT_LOCALE,

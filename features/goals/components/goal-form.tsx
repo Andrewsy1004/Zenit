@@ -3,7 +3,7 @@
 import { useActionState, useEffect, useRef } from "react";
 
 import { Button, Field, FormMessage, Input } from "@/components/ui";
-import { cn, initialActionState, t, toMajorUnits } from "@/lib";
+import { cn, initialActionState, toMajorUnits, useT } from "@/lib";
 
 import { createGoal, updateGoal } from "../actions";
 import { GOAL_COLORS } from "../schemas";
@@ -33,6 +33,7 @@ export function GoalForm({ today, goal, onDone }: Props) {
   );
   const formRef = useRef<HTMLFormElement>(null);
   const errors = state.status === "error" ? state.fieldErrors : undefined;
+  const t = useT();
   const msg = t.goals;
 
   useEffect(() => {
@@ -56,7 +57,7 @@ export function GoalForm({ today, goal, onDone }: Props) {
           />
         )}
       </Field>
-      <Field label={msg.target} errors={errors?.targetAmount} hint="Ej. 5.000.000">
+      <Field label={msg.target} errors={errors?.targetAmount} hint={msg.targetHint}>
         {(p) => (
           <Input
             {...p}

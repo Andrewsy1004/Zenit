@@ -3,11 +3,12 @@
 import { useTransition } from "react";
 
 import { Button } from "@/components/ui";
-import { t } from "@/lib";
+import { useT } from "@/lib";
 
 import { deleteTransaction } from "../actions";
 
 export function DeleteTransactionButton({ id }: { id: string }) {
+  const t = useT();
   const [pending, startTransition] = useTransition();
   return (
     <Button

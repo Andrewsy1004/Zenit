@@ -7,14 +7,11 @@ import {
   cacheTags,
   isForeignKeyViolation,
   isUniqueViolation,
-  t,
   validationError,
 } from "@/lib";
-import { db, requireUserId } from "@/lib/server";
+import { db, getRequestT, requireUserId } from "@/lib/server";
 
-import { categoryInputSchema, groupInputSchema, idSchema } from "./schemas";
-
-const msg = t.categories;
+import { categorySchemas, idSchema } from "./schemas";
 
 function invalidate(userId: string) {
   updateTag(cacheTags.categories(userId));
@@ -31,7 +28,8 @@ async function assertOwnGroup(userId: string, groupId: string | null) {
 
 export async function createCategory(_prev: ActionState, formData: FormData): Promise<ActionState> {
   const userId = await requireUserId();
-  const parsed = categoryInputSchema.safeParse(Object.fromEntries(formData));
+  const t = await getRequestT();
+  const parsed = categorySchemas(t).categoryInputSchema.safeParse(Object.fromEntries(formData));
   if (!parsed.success) return validationError(parsed.error, t.common.validationError);
 
   try {
@@ -39,13 +37,17 @@ export async function createCategory(_prev: ActionState, formData: FormData): Pr
     await db.category.create({ data: { ...parsed.data, userId } });
   } catch (error) {
     if (isUniqueViolation(error)) {
-      return { status: "error", message: msg.nameTaken, fieldErrors: { name: [msg.nameTaken] } };
+      return {
+        status: "error",
+        message: t.categories.nameTaken,
+        fieldErrors: { name: [t.categories.nameTaken] },
+      };
     }
     throw error;
   }
 
   invalidate(userId);
-  return { status: "success", message: msg.created };
+  return { status: "success", message: t.categories.created };
 }
 
 export async function updateCategory(
@@ -54,8 +56,9 @@ export async function updateCategory(
   formData: FormData,
 ): Promise<ActionState> {
   const userId = await requireUserId();
+  const t = await getRequestT();
   const categoryId = idSchema.parse(id);
-  const parsed = categoryInputSchema.safeParse(Object.fromEntries(formData));
+  const parsed = categorySchemas(t).categoryInputSchema.safeParse(Object.fromEntries(formData));
   if (!parsed.success) return validationError(parsed.error, t.common.validationError);
 
   try {
@@ -67,39 +70,49 @@ export async function updateCategory(
     if (!current) return { status: "error", message: t.common.genericError };
     // Cambiar el tipo dejaría movimientos inconsistentes (un gasto en categoría de ingreso).
     if (current.type !== parsed.data.type && current._count.transactions > 0) {
-      return { status: "error", message: msg.hasTransactions, fieldErrors: { type: [msg.hasTransactions] } };
+      return {
+        status: "error",
+        message: t.categories.hasTransactions,
+        fieldErrors: { type: [t.categories.hasTransactions] },
+      };
     }
     await db.category.updateMany({ where: { id: categoryId, userId }, data: parsed.data });
   } catch (error) {
     if (isUniqueViolation(error)) {
-      return { status: "error", message: msg.nameTaken, fieldErrors: { name: [msg.nameTaken] } };
+      return {
+        status: "error",
+        message: t.categories.nameTaken,
+        fieldErrors: { name: [t.categories.nameTaken] },
+      };
     }
     throw error;
   }
 
   invalidate(userId);
-  return { status: "success", message: msg.updated };
+  return { status: "success", message: t.categories.updated };
 }
 
 /** No borra si tiene movimientos: devuelve error para ofrecer reasignar o archivar. */
 export async function deleteCategory(id: string): Promise<ActionState> {
   const userId = await requireUserId();
+  const t = await getRequestT();
   const categoryId = idSchema.parse(id);
 
   try {
     const { count } = await db.category.deleteMany({ where: { id: categoryId, userId } });
     if (count === 0) return { status: "error", message: t.common.genericError };
   } catch (error) {
-    if (isForeignKeyViolation(error)) return { status: "error", message: msg.hasTransactions };
+    if (isForeignKeyViolation(error)) return { status: "error", message: t.categories.hasTransactions };
     throw error;
   }
 
   invalidate(userId);
-  return { status: "success", message: msg.deleted };
+  return { status: "success", message: t.categories.deleted };
 }
 
 export async function setCategoryArchived(id: string, archived: boolean): Promise<ActionState> {
   const userId = await requireUserId();
+  const t = await getRequestT();
   const categoryId = idSchema.parse(id);
   const { count } = await db.category.updateMany({
     where: { id: categoryId, userId },
@@ -114,6 +127,7 @@ export async function setCategoryArchived(id: string, archived: boolean): Promis
 /** Mueve todos los movimientos de una categoría a otra del mismo usuario y tipo. */
 export async function reassignCategoryTransactions(fromId: string, toId: string): Promise<ActionState> {
   const userId = await requireUserId();
+  const t = await getRequestT();
   const rows = await db.category.findMany({
     where: { id: { in: [idSchema.parse(fromId), idSchema.parse(toId)] }, userId },
     select: { id: true, type: true },
@@ -135,7 +149,8 @@ export async function reassignCategoryTransactions(fromId: string, toId: string)
 
 export async function createGroup(_prev: ActionState, formData: FormData): Promise<ActionState> {
   const userId = await requireUserId();
-  const parsed = groupInputSchema.safeParse(Object.fromEntries(formData));
+  const t = await getRequestT();
+  const parsed = categorySchemas(t).groupInputSchema.safeParse(Object.fromEntries(formData));
   if (!parsed.success) return validationError(parsed.error, t.common.validationError);
 
   try {
@@ -144,25 +159,22 @@ export async function createGroup(_prev: ActionState, formData: FormData): Promi
     if (isUniqueViolation(error)) {
       return {
         status: "error",
-        message: msg.groups.nameTaken,
-        fieldErrors: { name: [msg.groups.nameTaken] },
+        message: t.categories.groups.nameTaken,
+        fieldErrors: { name: [t.categories.groups.nameTaken] },
       };
     }
     throw error;
   }
 
   invalidate(userId);
-  return { status: "success", message: msg.groups.created };
+  return { status: "success", message: t.categories.groups.created };
 }
 
-export async function updateGroup(
-  id: string,
-  _prev: ActionState,
-  formData: FormData,
-): Promise<ActionState> {
+export async function updateGroup(id: string, _prev: ActionState, formData: FormData): Promise<ActionState> {
   const userId = await requireUserId();
+  const t = await getRequestT();
   const groupId = idSchema.parse(id);
-  const parsed = groupInputSchema.safeParse(Object.fromEntries(formData));
+  const parsed = categorySchemas(t).groupInputSchema.safeParse(Object.fromEntries(formData));
   if (!parsed.success) return validationError(parsed.error, t.common.validationError);
 
   try {
@@ -175,23 +187,24 @@ export async function updateGroup(
     if (isUniqueViolation(error)) {
       return {
         status: "error",
-        message: msg.groups.nameTaken,
-        fieldErrors: { name: [msg.groups.nameTaken] },
+        message: t.categories.groups.nameTaken,
+        fieldErrors: { name: [t.categories.groups.nameTaken] },
       };
     }
     throw error;
   }
 
   invalidate(userId);
-  return { status: "success", message: msg.groups.updated };
+  return { status: "success", message: t.categories.groups.updated };
 }
 
 /** Eliminar un grupo deja sus categorías sin grupo (onDelete: SetNull). */
 export async function deleteGroup(id: string): Promise<ActionState> {
   const userId = await requireUserId();
+  const t = await getRequestT();
   const { count } = await db.categoryGroup.deleteMany({ where: { id: idSchema.parse(id), userId } });
   if (count === 0) return { status: "error", message: t.common.genericError };
 
   invalidate(userId);
-  return { status: "success", message: msg.groups.deleted };
+  return { status: "success", message: t.categories.groups.deleted };
 }

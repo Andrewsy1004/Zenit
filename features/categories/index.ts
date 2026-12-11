@@ -10,6 +10,6 @@ export {
   updateCategory,
   updateGroup,
 } from "./actions";
-export { categoryInputSchema, groupInputSchema } from "./schemas";
+export { categorySchemas } from "./schemas";
 export type { CategoryInput, GroupInput } from "./schemas";
 export type { CategoryDTO, CategoryGroupDTO } from "./types";

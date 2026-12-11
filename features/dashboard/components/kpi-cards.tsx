@@ -1,9 +1,11 @@
 import { Card } from "@/components/ui";
-import { cn, formatMoney, t } from "@/lib";
+import { cn, formatMoney } from "@/lib";
+import { getT } from "@/lib/server";
 
 import type { Totals } from "../domain";
 
-export function KpiCards({ totals }: { totals: Totals }) {
+export async function KpiCards({ totals }: { totals: Totals }) {
+  const t = await getT();
   const items = [
     { label: t.dashboard.income, value: totals.income, className: "text-income" },
     { label: t.dashboard.expense, value: totals.expense, className: "text-expense" },

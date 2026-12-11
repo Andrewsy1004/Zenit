@@ -3,7 +3,7 @@
 import { useCallback, useState, useTransition } from "react";
 
 import { Button, Card } from "@/components/ui";
-import { cn, formatDate, formatMoney, t } from "@/lib";
+import { cn, formatDate, formatMoney, useIntlLocale, useT } from "@/lib";
 
 import { deleteContribution, deleteGoal } from "../actions";
 import { computeGoalProgress, type GoalStatus } from "../domain";
@@ -11,8 +11,6 @@ import type { GoalDTO } from "../types";
 
 import { ContributionForm } from "./contribution-form";
 import { GoalForm } from "./goal-form";
-
-const msg = t.goals;
 
 const STATUS_STYLES: Record<GoalStatus, string> = {
   completed: "bg-income/15 text-income",
@@ -23,6 +21,9 @@ const STATUS_STYLES: Record<GoalStatus, string> = {
 
 export function GoalCard({ goal, today }: { goal: GoalDTO; today: string }) {
   const [mode, setMode] = useState<"view" | "edit" | "deposit" | "withdraw">("view");
+  const t = useT();
+  const msg = t.goals;
+  const locale = useIntlLocale();
   const [showHistory, setShowHistory] = useState(false);
   const [pending, startTransition] = useTransition();
   const close = useCallback(() => setMode("view"), []);
@@ -45,7 +46,7 @@ export function GoalCard({ goal, today }: { goal: GoalDTO; today: string }) {
       : p.status === "overdue"
         ? msg.overdue(-p.daysLeft)
         : p.status === "upcoming"
-          ? msg.notStarted(formatDate(goal.startDate))
+          ? msg.notStarted(formatDate(goal.startDate, locale))
           : p.daysLeft === 0
             ? msg.dueToday
             : msg.daysLeft(p.daysLeft);
@@ -112,7 +113,7 @@ export function GoalCard({ goal, today }: { goal: GoalDTO; today: string }) {
           {statusLabel}
         </span>
         <span className="text-muted">
-          {formatDate(goal.startDate)} – {formatDate(goal.targetDate)}
+          {formatDate(goal.startDate, locale)} – {formatDate(goal.targetDate, locale)}
         </span>
       </div>
       {p.monthlyNeeded !== null && <p className="text-sm">{msg.perMonth(formatMoney(p.monthlyNeeded))}</p>}
@@ -149,16 +150,18 @@ export function GoalCard({ goal, today }: { goal: GoalDTO; today: string }) {
 }
 
 function History({ goal }: { goal: GoalDTO }) {
+  const t = useT();
+  const locale = useIntlLocale();
   const [pending, startTransition] = useTransition();
   if (goal.contributions.length === 0) {
-    return <p className="text-muted mt-2 text-sm">{msg.noHistory}</p>;
+    return <p className="text-muted mt-2 text-sm">{t.goals.noHistory}</p>;
   }
   return (
     <ul className="divide-border mt-2 max-h-64 divide-y overflow-y-auto text-sm" aria-busy={pending}>
       {goal.contributions.map((c) => (
         <li key={c.id} className="flex items-center gap-3 py-2">
           <div className="min-w-0 flex-1">
-            <p className="text-muted text-xs">{formatDate(c.date)}</p>
+            <p className="text-muted text-xs">{formatDate(c.date, locale)}</p>
             {c.note && <p className="truncate">{c.note}</p>}
           </div>
           <span
@@ -172,7 +175,7 @@ function History({ goal }: { goal: GoalDTO }) {
           </span>
           <button
             type="button"
-            aria-label={`${t.common.delete} ${formatDate(c.date)}`}
+            aria-label={`${t.common.delete} ${formatDate(c.date, locale)}`}
             disabled={pending}
             onClick={() => startTransition(async () => void (await deleteContribution(c.id)))}
             className="text-muted hover:text-danger rounded p-1 disabled:opacity-50"

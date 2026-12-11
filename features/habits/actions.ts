@@ -5,17 +5,15 @@ import { updateTag } from "next/cache";
 import {
   type ActionState,
   cacheTags,
+  type Dictionary,
   fromIsoDate,
   isUniqueViolation,
-  t,
   toIsoDate,
   validationError,
 } from "@/lib";
-import { db, requireUserId } from "@/lib/server";
+import { db, getRequestT, requireUserId } from "@/lib/server";
 
-import { checkInInputSchema, habitInputSchema, idSchema, type HabitInput } from "./schemas";
-
-const msg = t.habits;
+import { habitSchemas, idSchema, type HabitInput } from "./schemas";
 
 const toData = (input: HabitInput) => ({
   name: input.name,
@@ -26,38 +24,40 @@ const toData = (input: HabitInput) => ({
 });
 
 /** `Object.fromEntries` se queda solo con el último checkbox: los días se leen con getAll. */
-const parseHabitForm = (formData: FormData) =>
-  habitInputSchema.safeParse({
+const parseHabitForm = (t: Dictionary, formData: FormData) =>
+  habitSchemas(t).habitInputSchema.safeParse({
     ...Object.fromEntries(formData),
     scheduleDays: formData.getAll("scheduleDays"),
   });
 
-const nameTaken: ActionState = {
+const nameTaken = (t: Dictionary): ActionState => ({
   status: "error",
-  message: msg.nameTaken,
-  fieldErrors: { name: [msg.nameTaken] },
-};
+  message: t.habits.nameTaken,
+  fieldErrors: { name: [t.habits.nameTaken] },
+});
 
 export async function createHabit(_prev: ActionState, formData: FormData): Promise<ActionState> {
   const userId = await requireUserId();
-  const parsed = parseHabitForm(formData);
+  const t = await getRequestT();
+  const parsed = parseHabitForm(t, formData);
   if (!parsed.success) return validationError(parsed.error, t.common.validationError);
 
   try {
     await db.habit.create({ data: { ...toData(parsed.data), userId } });
   } catch (error) {
-    if (isUniqueViolation(error)) return nameTaken;
+    if (isUniqueViolation(error)) return nameTaken(t);
     throw error;
   }
 
   updateTag(cacheTags.habits(userId));
-  return { status: "success", message: msg.created };
+  return { status: "success", message: t.habits.created };
 }
 
 export async function updateHabit(id: string, _prev: ActionState, formData: FormData): Promise<ActionState> {
   const userId = await requireUserId();
+  const t = await getRequestT();
   const habitId = idSchema.parse(id);
-  const parsed = parseHabitForm(formData);
+  const parsed = parseHabitForm(t, formData);
   if (!parsed.success) return validationError(parsed.error, t.common.validationError);
 
   try {
@@ -67,17 +67,18 @@ export async function updateHabit(id: string, _prev: ActionState, formData: Form
     });
     if (count === 0) return { status: "error", message: t.common.genericError };
   } catch (error) {
-    if (isUniqueViolation(error)) return nameTaken;
+    if (isUniqueViolation(error)) return nameTaken(t);
     throw error;
   }
 
   updateTag(cacheTags.habits(userId));
-  return { status: "success", message: msg.updated };
+  return { status: "success", message: t.habits.updated };
 }
 
 /** Archivar oculta el hábito de "Hoy" sin perder su historial. */
 export async function setHabitArchived(id: string, archived: boolean): Promise<ActionState> {
   const userId = await requireUserId();
+  const t = await getRequestT();
   const { count } = await db.habit.updateMany({
     where: { id: idSchema.parse(id), userId },
     data: { archivedAt: archived ? new Date() : null },
@@ -85,29 +86,31 @@ export async function setHabitArchived(id: string, archived: boolean): Promise<A
   if (count === 0) return { status: "error", message: t.common.genericError };
 
   updateTag(cacheTags.habits(userId));
-  return { status: "success", message: archived ? msg.archived : msg.restored };
+  return { status: "success", message: archived ? t.habits.archived : t.habits.restored };
 }
 
 /** Borra el hábito y, en cascada, sus registros. */
 export async function deleteHabit(id: string): Promise<ActionState> {
   const userId = await requireUserId();
+  const t = await getRequestT();
   const { count } = await db.habit.deleteMany({ where: { id: idSchema.parse(id), userId } });
   if (count === 0) return { status: "error", message: t.common.genericError };
 
   updateTag(cacheTags.habits(userId));
-  return { status: "success", message: msg.deleted };
+  return { status: "success", message: t.habits.deleted };
 }
 
 /** Crea o actualiza el registro de un día (uno por hábito y día). */
 export async function saveCheckIn(_prev: ActionState, formData: FormData): Promise<ActionState> {
   const userId = await requireUserId();
-  const parsed = checkInInputSchema.safeParse(Object.fromEntries(formData));
+  const t = await getRequestT();
+  const parsed = habitSchemas(t).checkInInputSchema.safeParse(Object.fromEntries(formData));
   if (!parsed.success) return validationError(parsed.error, t.common.validationError);
   const { habitId, date, minutes, comment } = parsed.data;
 
   // Mismo "hoy" (UTC) que usan las páginas.
   if (date > toIsoDate(new Date())) {
-    return { status: "error", message: msg.futureDate, fieldErrors: { date: [msg.futureDate] } };
+    return { status: "error", message: t.habits.futureDate, fieldErrors: { date: [t.habits.futureDate] } };
   }
 
   const habit = await db.habit.findFirst({ where: { id: habitId, userId }, select: { id: true } });
@@ -121,14 +124,15 @@ export async function saveCheckIn(_prev: ActionState, formData: FormData): Promi
   });
 
   updateTag(cacheTags.habits(userId));
-  return { status: "success", message: msg.checkInSaved };
+  return { status: "success", message: t.habits.checkInSaved };
 }
 
 export async function deleteCheckIn(id: string): Promise<ActionState> {
   const userId = await requireUserId();
+  const t = await getRequestT();
   const { count } = await db.habitCheckIn.deleteMany({ where: { id: idSchema.parse(id), userId } });
   if (count === 0) return { status: "error", message: t.common.genericError };
 
   updateTag(cacheTags.habits(userId));
-  return { status: "success", message: msg.checkInDeleted };
+  return { status: "success", message: t.habits.checkInDeleted };
 }

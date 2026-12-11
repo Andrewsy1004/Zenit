@@ -1,6 +1,10 @@
 import { describe, expect, it } from "vitest";
 
-import { checkInInputSchema, habitInputSchema } from "./schemas";
+import { getDictionary } from "@/lib";
+
+import { habitSchemas } from "./schemas";
+
+const { checkInInputSchema, habitInputSchema } = habitSchemas(getDictionary("es"));
 
 describe("checkInInputSchema", () => {
   const base = { habitId: "h1", date: "2026-12-10" };
@@ -42,9 +46,9 @@ describe("habitInputSchema", () => {
 
   it("días: por defecto todos; únicos y ordenados", () => {
     expect(habitInputSchema.parse({ name: "Leer" }).scheduleDays).toEqual([0, 1, 2, 3, 4, 5, 6]);
-    expect(habitInputSchema.parse({ name: "Leer", scheduleDays: ["5", "1", "3", "3"] }).scheduleDays).toEqual([
-      1, 3, 5,
-    ]);
+    expect(habitInputSchema.parse({ name: "Leer", scheduleDays: ["5", "1", "3", "3"] }).scheduleDays).toEqual(
+      [1, 3, 5],
+    );
   });
 
   it("días: al menos uno y en 0..6", () => {

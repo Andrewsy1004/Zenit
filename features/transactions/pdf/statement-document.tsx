@@ -17,11 +17,9 @@ import {
   View,
 } from "@react-pdf/renderer";
 
-import { formatDate, formatMoney, t } from "@/lib";
+import { type Dictionary, formatDate, formatMoney } from "@/lib";
 
 import type { TransactionDTO } from "../types";
-
-const s = t.statement;
 
 export type StatementData = {
   holderName: string;
@@ -153,7 +151,20 @@ function AppIcon({ size = 36 }: { size?: number }) {
 // Helvetica estándar no tiene "−" (U+2212): se usa el guion ASCII.
 const signed = (tx: TransactionDTO) => `${tx.type === "INCOME" ? "+" : "-"}${formatMoney(tx.amount)}`;
 
-function StatementDocument({ data }: { data: StatementData }) {
+/**
+ * Se renderiza desde un Route Handler, sin contexto de React ni root params: el idioma llega
+ * como props (`t` y el locale de Intl para las fechas).
+ */
+function StatementDocument({
+  data,
+  t,
+  intlLocale,
+}: {
+  data: StatementData;
+  t: Dictionary;
+  intlLocale: string;
+}) {
+  const s = t.statement;
   const income = data.transactions
     .filter((tx) => tx.type === "INCOME")
     .reduce((sum, tx) => sum + tx.amount, 0);
@@ -168,7 +179,7 @@ function StatementDocument({ data }: { data: StatementData }) {
       author="Zenit"
       creator="Zenit"
       producer="Zenit"
-      language="es"
+      language={intlLocale}
     >
       <Page size="A4" style={styles.page}>
         {/* ---------- Encabezado ---------- */}
@@ -246,7 +257,7 @@ function StatementDocument({ data }: { data: StatementData }) {
         ) : (
           data.transactions.map((tx, i) => (
             <View key={tx.id} style={i % 2 ? [styles.row, styles.rowAlt] : styles.row} wrap={false}>
-              <Text style={styles.cDate}>{formatDate(tx.date)}</Text>
+              <Text style={styles.cDate}>{formatDate(tx.date, intlLocale)}</Text>
               <View style={[styles.cCategory, { flexDirection: "row" }]}>
                 <View style={[styles.dot, { backgroundColor: tx.category.color }]} />
                 <View>
@@ -288,6 +299,6 @@ function Kpi({ label, value, color }: { label: string; value: string; color: str
   );
 }
 
-export function renderStatementPdf(data: StatementData) {
-  return renderToBuffer(<StatementDocument data={data} />);
+export function renderStatementPdf(data: StatementData, t: Dictionary, intlLocale: string) {
+  return renderToBuffer(<StatementDocument data={data} t={t} intlLocale={intlLocale} />);
 }
