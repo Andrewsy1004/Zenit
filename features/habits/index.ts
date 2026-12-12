@@ -9,6 +9,7 @@ export {
   updateHabit,
 } from "./actions";
 export {
+  activityByDay,
   ALL_DAYS,
   completionRate,
   currentStreak,
@@ -19,9 +20,12 @@ export {
   longestStreak,
   minutesPerDay,
   minutesPerWeek,
+  periodRange,
+  shiftPeriod,
   weekdaysMondayFirst,
   weekStart,
 } from "./domain";
+export type { ActivityView } from "./domain";
 export { habitSchemas } from "./schemas";
 export type { CheckInInput, HabitInput } from "./schemas";
 export type { HabitCheckInDTO, HabitDTO } from "./types";

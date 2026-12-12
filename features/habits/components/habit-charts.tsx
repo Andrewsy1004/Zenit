@@ -9,6 +9,8 @@ import { addDays, daysBetween, formatDate, formatDay, useIntlLocale, useT } from
 import { completionRate, formatMinutes, minutesPerDay, minutesPerWeek } from "../domain";
 import type { HabitDTO } from "../types";
 
+import { ActivityHeatmap } from "./activity-heatmap";
+
 const DAYS = 30;
 const WEEKS = 12;
 
@@ -20,6 +22,7 @@ export function HabitCharts({ habits, today }: { habits: HabitDTO[]; today: stri
 
   return (
     <div className="grid gap-6 lg:grid-cols-2">
+      <ActivityHeatmap habits={withData} today={today} className="lg:col-span-2" />
       <MinutesPerDayChart habits={withData} today={today} className="lg:col-span-2" />
       <MinutesPerWeekChart habits={withData} today={today} />
       <CompletionChart habits={withData} today={today} />

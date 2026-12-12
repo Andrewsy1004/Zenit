@@ -1,5 +1,5 @@
 // Métricas de hábitos. Funciones puras sobre fechas YYYY-MM-DD (UTC, como el resto de la app).
-import { addDays, type Dictionary, daysBetween, fromIsoDate } from "@/lib";
+import { addDays, type Dictionary, daysBetween, fromIsoDate, monthRange, toIsoDate } from "@/lib";
 
 type DatedMinutes = { date: string; minutes: number };
 type Schedule = readonly number[];
@@ -112,6 +112,40 @@ export function completionRate(
   if (days.length === 0) return 0;
   const set = new Set(dates);
   return days.filter((day) => set.has(day)).length / days.length;
+}
+
+/** Periodo del mapa de actividad. */
+export type ActivityView = "year" | "month";
+
+/** Primer y último día del año o mes que contiene `anchor`. */
+export function periodRange(view: ActivityView, anchor: string): { from: string; to: string } {
+  if (view === "month") return monthRange(anchor);
+  const year = anchor.slice(0, 4);
+  return { from: `${year}-01-01`, to: `${year}-12-31` };
+}
+
+/** Primer día del periodo `step` años o meses antes (negativo) o después de `anchor`. */
+export function shiftPeriod(view: ActivityView, anchor: string, step: number): string {
+  const [y, m] = anchor.split("-").map(Number);
+  return view === "year" ? `${y + step}-01-01` : toIsoDate(new Date(Date.UTC(y, m - 1 + step, 1)));
+}
+
+/** Minutos totales y número de hábitos con registro por día, sumando varias listas. */
+export function activityByDay(lists: DatedMinutes[][]): Map<string, { minutes: number; count: number }> {
+  const out = new Map<string, { minutes: number; count: number }>();
+  for (const list of lists) {
+    const seen = new Set<string>();
+    for (const c of list) {
+      const cur = out.get(c.date) ?? { minutes: 0, count: 0 };
+      cur.minutes += c.minutes;
+      if (!seen.has(c.date)) {
+        cur.count += 1;
+        seen.add(c.date);
+      }
+      out.set(c.date, cur);
+    }
+  }
+  return out;
 }
 
 /** "1 h 30 min", "45 min". */

@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import { getDictionary } from "@/lib";
 
 import {
+  activityByDay,
   ALL_DAYS,
   completionRate,
   currentStreak,
@@ -12,6 +13,8 @@ import {
   longestStreak,
   minutesPerDay,
   minutesPerWeek,
+  periodRange,
+  shiftPeriod,
   weekStart,
 } from "./domain";
 
@@ -124,6 +127,32 @@ describe("hábitos con días programados (L, W, V)", () => {
     expect(formatSchedule([0, 6], msg)).toBe("S · D");
     expect(formatSchedule(ALL_DAYS, msg)).toBe("Todos los días");
     expect(isScheduled("2026-12-12", MWF)).toBe(false);
+  });
+});
+
+describe("mapa de actividad", () => {
+  it("rango de año y de mes", () => {
+    expect(periodRange("year", "2026-12-11")).toEqual({ from: "2026-01-01", to: "2026-12-31" });
+    expect(periodRange("month", "2028-02-15")).toEqual({ from: "2028-02-01", to: "2028-02-29" });
+  });
+
+  it("navega años y meses cruzando el cambio de año", () => {
+    expect(shiftPeriod("year", "2026-12-11", -1)).toBe("2025-01-01");
+    expect(shiftPeriod("month", "2026-12-11", 1)).toBe("2027-01-01");
+    expect(shiftPeriod("month", "2026-01-31", -1)).toBe("2025-12-01");
+  });
+
+  it("suma minutos y cuenta hábitos por día", () => {
+    const map = activityByDay([
+      [
+        { date: "2026-12-01", minutes: 30 },
+        { date: "2026-12-02", minutes: 10 },
+      ],
+      [{ date: "2026-12-01", minutes: 15 }],
+    ]);
+    expect(map.get("2026-12-01")).toEqual({ minutes: 45, count: 2 });
+    expect(map.get("2026-12-02")).toEqual({ minutes: 10, count: 1 });
+    expect(map.has("2026-12-03")).toBe(false);
   });
 });
 
