@@ -27,7 +27,7 @@ function LanguageSegments() {
       <div
         role="radiogroup"
         aria-label={t.nav.language}
-        className="border-border bg-background flex rounded-lg border p-0.5"
+        className="border-border bg-background flex shrink-0 rounded-lg border p-0.5"
       >
         {LOCALES.map((code) => (
           <button

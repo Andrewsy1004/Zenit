@@ -27,7 +27,7 @@ export async function UserMenu() {
         </>
       }
     >
-      <div className="border-border bg-surface absolute right-0 z-20 mt-2 w-[min(16rem,calc(100vw-2rem))] overflow-hidden rounded-(--radius-card) border shadow-lg">
+      <div className="border-border bg-surface absolute right-0 z-20 mt-2 w-[min(19rem,calc(100vw-2rem))] overflow-hidden rounded-(--radius-card) border shadow-lg">
         <div className="flex items-center gap-3 p-4">
           <Avatar name={user.name} email={user.email} image={user.image} size={40} />
           <div className="min-w-0">
