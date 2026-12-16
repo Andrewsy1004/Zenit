@@ -8,7 +8,7 @@ import {
   type Dictionary,
   fromIsoDate,
   isUniqueViolation,
-  toIsoDate,
+  todayIso,
   validationError,
 } from "@/lib";
 import { db, getRequestT, requireUserId } from "@/lib/server";
@@ -109,7 +109,7 @@ export async function saveCheckIn(_prev: ActionState, formData: FormData): Promi
   const { habitId, date, minutes, comment } = parsed.data;
 
   // Mismo "hoy" (UTC) que usan las páginas.
-  if (date > toIsoDate(new Date())) {
+  if (date > todayIso()) {
     return { status: "error", message: t.habits.futureDate, fieldErrors: { date: [t.habits.futureDate] } };
   }
 

@@ -4,7 +4,7 @@ import { Suspense } from "react";
 import { Card, CardTitle, Skeleton } from "@/components/ui";
 import { GoalForm, GoalsBoard } from "@/features/goals";
 import { getGoals } from "@/features/goals/server";
-import { toIsoDate } from "@/lib";
+import { todayIso } from "@/lib";
 import { getT } from "@/lib/server";
 
 export default async function GoalsPage() {
@@ -25,7 +25,7 @@ export default async function GoalsPage() {
 async function Goals() {
   // Cache Components: la fecha de hoy (progreso, días restantes) se lee por request.
   await io();
-  const today = toIsoDate(new Date());
+  const today = todayIso();
   const [goals, t] = await Promise.all([getGoals(), getT()]);
 
   return (

@@ -17,6 +17,7 @@ export {
   monthsBetween,
   toIsoDate,
   toMonthKey,
+  todayIso,
 } from "./dates";
 export { isForeignKeyViolation, isUniqueViolation } from "./db-errors";
 export {

@@ -23,7 +23,7 @@ import {
   summarize,
 } from "@/features/dashboard";
 import { getDailyExpenses, getDashboardData } from "@/features/dashboard/server";
-import { addDays, daysBetween, monthsBetween, toIsoDate } from "@/lib";
+import { addDays, daysBetween, monthsBetween, todayIso } from "@/lib";
 import { getT } from "@/lib/server";
 
 /** Máximo de porciones en la dona (y de series en el gráfico diario); el resto se junta en "Otros". */
@@ -48,7 +48,7 @@ async function Dashboard({ searchParams }: Pick<PageProps<"/[lang]/resumen">, "s
   // Cache Components: `io()` marca que la hora actual se lee por request (no en el static shell).
   await io();
   const now = new Date();
-  const today = toIsoDate(now);
+  const today = todayIso(undefined, now);
   const period = parseDashboardPeriod(params, now);
   const dailyEnd = period.to < today ? period.to : today;
   const dailyStart = addDays(dailyEnd, -(DAILY_WINDOW - 1));

@@ -5,7 +5,7 @@ import { Suspense } from "react";
 import { EmptyState, Skeleton } from "@/components/ui";
 import { HabitDetail } from "@/features/habits";
 import { getHabit } from "@/features/habits/server";
-import { toIsoDate } from "@/lib";
+import { todayIso } from "@/lib";
 import { getT } from "@/lib/server";
 
 // Sin generateStaticParams: el id es dato de runtime y se lee dentro de Suspense.
@@ -21,7 +21,7 @@ export default function HabitPage({ params }: PageProps<"/[lang]/habitos/[id]">)
 
 async function Habit({ id }: { id: string }) {
   await io();
-  const today = toIsoDate(new Date());
+  const today = todayIso();
   const [habit, t] = await Promise.all([getHabit(id), getT()]);
 
   if (!habit) {

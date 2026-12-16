@@ -4,7 +4,7 @@ import { Suspense } from "react";
 import { Skeleton } from "@/components/ui";
 import { HabitCharts } from "@/features/habits";
 import { getHabits } from "@/features/habits/server";
-import { toIsoDate } from "@/lib";
+import { todayIso } from "@/lib";
 import { getT } from "@/lib/server";
 
 export default async function HabitStatsPage() {
@@ -24,7 +24,7 @@ export default async function HabitStatsPage() {
 
 async function Stats() {
   await io();
-  const today = toIsoDate(new Date());
+  const today = todayIso();
   const habits = await getHabits();
   return <HabitCharts habits={habits.filter((h) => !h.archived)} today={today} />;
 }

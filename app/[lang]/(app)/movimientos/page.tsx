@@ -11,7 +11,7 @@ import {
   TransactionList,
 } from "@/features/transactions";
 import { getTransactions } from "@/features/transactions/server";
-import { toIsoDate } from "@/lib";
+import { todayIso } from "@/lib";
 import { getT } from "@/lib/server";
 
 export default async function TransactionsPage({ searchParams }: PageProps<"/[lang]/movimientos">) {
@@ -30,7 +30,7 @@ async function Transactions({ searchParams }: Pick<PageProps<"/[lang]/movimiento
   const filters = parseTransactionFilters(await searchParams);
   // Cache Components: `io()` marca que la hora actual (fecha por defecto del formulario) se lee por request.
   await io();
-  const today = toIsoDate(new Date());
+  const today = todayIso();
   const [categories, groups, transactions, t] = await Promise.all([
     getCategories(),
     getCategoryGroups(),

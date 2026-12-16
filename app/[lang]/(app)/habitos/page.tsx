@@ -4,7 +4,7 @@ import { Suspense } from "react";
 import { Card, CardTitle, Skeleton } from "@/components/ui";
 import { HabitForm, TodayBoard } from "@/features/habits";
 import { getHabits } from "@/features/habits/server";
-import { formatDate, toIsoDate } from "@/lib";
+import { formatDate, todayIso } from "@/lib";
 import { getIntlLocale, getT } from "@/lib/server";
 
 export default async function HabitsPage() {
@@ -25,7 +25,7 @@ export default async function HabitsPage() {
 async function Habits() {
   // Cache Components: "hoy" (registro del día, rachas) se lee por request.
   await io();
-  const today = toIsoDate(new Date());
+  const today = todayIso();
   const [habits, t, intl] = await Promise.all([getHabits(), getT(), getIntlLocale()]);
 
   return (

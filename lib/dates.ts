@@ -13,6 +13,16 @@ export function toIsoDate(date: Date): string {
   return date.toISOString().slice(0, 10);
 }
 
+/** Fecha de hoy (YYYY-MM-DD) en la zona horaria dada (por defecto Colombia). */
+export function todayIso(timeZone = "America/Bogota", now: Date = new Date()): string {
+  return new Intl.DateTimeFormat("en-CA", {
+    timeZone,
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).format(now);
+}
+
 export function fromIsoDate(value: string): Date {
   return new Date(`${value}T00:00:00Z`);
 }

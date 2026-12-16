@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { isIsoDate, monthRange, monthsBetween } from "./dates";
+import { isIsoDate, monthRange, monthsBetween, todayIso } from "./dates";
 
 describe("dates", () => {
   it("valida fechas ISO reales", () => {
@@ -15,5 +15,12 @@ describe("dates", () => {
 
   it("lista meses entre dos fechas cruzando año", () => {
     expect(monthsBetween("2026-11-15", "2027-02-01")).toEqual(["2026-11", "2026-12", "2027-01", "2027-02"]);
+  });
+});
+
+describe("todayIso", () => {
+  it("usa la fecha de Colombia, no UTC", () => {
+    expect(todayIso("America/Bogota", new Date("2026-12-16T02:00:00Z"))).toBe("2026-12-15");
+    expect(todayIso("America/Bogota", new Date("2026-12-16T05:00:00Z"))).toBe("2026-12-16");
   });
 });
