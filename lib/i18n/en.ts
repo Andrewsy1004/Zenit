@@ -254,6 +254,8 @@ export const en = {
       activeDays: (n: number, total: number) => `${n} of ${total} days with activity`,
       habitsDone: (n: number) => (n === 1 ? "1 habit" : `${n} habits`),
       noActivity: "No entry",
+      noNote: "No note",
+      closeDetail: "Close",
     },
   },
   profile: {

@@ -34,6 +34,7 @@ export function ActivityHeatmap({ habits, today, className }: Props) {
   const [view, setView] = useState<ActivityView>("year");
   const [anchor, setAnchor] = useState(today);
   const [habitId, setHabitId] = useState(ALL);
+  const [selectedDay, setSelectedDay] = useState<string | null>(null);
 
   const habit = habits.find((h) => h.id === habitId);
   const selected = habit ? [habit] : habits;
@@ -68,18 +69,24 @@ export function ActivityHeatmap({ habits, today, className }: Props) {
         : msg.noActivity;
     const label = `${formatDate(day, locale)}: ${detail}`;
     const opacity = !a ? 0 : max === 0 ? 1 : 0.35 + 0.65 * Math.min(1, a.minutes / max);
+    const isSelected = day === selectedDay;
     return (
-      <div
+      <button
         key={day}
-        role="img"
+        type="button"
         title={label}
         aria-label={label}
+        aria-pressed={isSelected}
+        disabled={future}
+        onClick={() => setSelectedDay(isSelected ? null : day)}
         className={cn(
-          "border-border relative rounded-sm border",
+          "border-border relative cursor-pointer rounded-sm border",
+          "focus-visible:outline-ring focus-visible:outline-2 focus-visible:outline-offset-1",
           size === "sm" ? "size-3.5" : "flex size-9 items-center justify-center sm:size-11",
           future && "invisible",
           rest && !a && "border-dashed opacity-60",
           day === today && "border-foreground",
+          isSelected && "outline-ring outline-2 outline-offset-1",
         )}
       >
         <span
@@ -88,12 +95,24 @@ export function ActivityHeatmap({ habits, today, className }: Props) {
           style={{ backgroundColor: color, opacity }}
         />
         {size === "lg" && (
-          <span aria-hidden className={cn("relative text-xs tabular-nums", a ? "font-semibold" : "text-muted")}>
+          <span
+            aria-hidden
+            className={cn("relative text-xs tabular-nums", a ? "font-semibold" : "text-muted")}
+          >
             {Number(day.slice(8))}
           </span>
         )}
-      </div>
+      </button>
     );
+  };
+
+  const changeView = (v: ActivityView) => {
+    setView(v);
+    setSelectedDay(null);
+  };
+  const changeAnchor = (next: string) => {
+    setAnchor(next);
+    setSelectedDay(null);
   };
 
   const controls = (
@@ -101,7 +120,10 @@ export function ActivityHeatmap({ habits, today, className }: Props) {
       <Select
         aria-label={msg.filterHabit}
         value={habitId}
-        onChange={(e) => setHabitId(e.target.value)}
+        onChange={(e) => {
+          setHabitId(e.target.value);
+          setSelectedDay(null);
+        }}
         className="h-8 w-auto max-w-48"
       >
         <option value={ALL}>{msg.allHabits}</option>
@@ -118,7 +140,7 @@ export function ActivityHeatmap({ habits, today, className }: Props) {
             size="sm"
             variant={view === v ? "secondary" : "ghost"}
             aria-pressed={view === v}
-            onClick={() => setView(v)}
+            onClick={() => changeView(v)}
             className="h-7"
           >
             {v === "year" ? msg.year : msg.month}
@@ -130,17 +152,19 @@ export function ActivityHeatmap({ habits, today, className }: Props) {
           size="sm"
           variant="ghost"
           aria-label={msg.previous}
-          onClick={() => setAnchor(shiftPeriod(view, anchor, -1))}
+          onClick={() => changeAnchor(shiftPeriod(view, anchor, -1))}
         >
           ‹
         </Button>
-        <span className="min-w-28 text-center text-sm font-medium capitalize tabular-nums">{periodLabel}</span>
+        <span className="min-w-28 text-center text-sm font-medium capitalize tabular-nums">
+          {periodLabel}
+        </span>
         <Button
           size="sm"
           variant="ghost"
           aria-label={msg.next}
           disabled={atCurrent}
-          onClick={() => setAnchor(shiftPeriod(view, anchor, 1))}
+          onClick={() => changeAnchor(shiftPeriod(view, anchor, 1))}
         >
           ›
         </Button>
@@ -164,8 +188,79 @@ export function ActivityHeatmap({ habits, today, className }: Props) {
       ) : (
         <MonthGrid from={from} to={to} cell={(d) => cell(d, "lg")} />
       )}
+      {selectedDay && (
+        <DayDetail
+          day={selectedDay}
+          habits={selected}
+          showNames={!habit}
+          rest={habit ? !isScheduled(selectedDay, habit.scheduleDays) : false}
+          onClose={() => setSelectedDay(null)}
+        />
+      )}
       <p className="text-muted mt-3 text-xs">{msg.activeDays(active.length, elapsed.length)}</p>
     </ChartCard>
+  );
+}
+
+/** Registros de un día para los hábitos dados, en el orden de los hábitos. */
+function entriesForDay(habits: HabitDTO[], day: string) {
+  return habits.flatMap((habit) => {
+    const checkIn = habit.checkIns.find((c) => c.date === day);
+    return checkIn ? [{ habit, checkIn }] : [];
+  });
+}
+
+type DayDetailProps = {
+  day: string;
+  habits: HabitDTO[];
+  /** Muestra el nombre del hábito (vista "todos"). */
+  showNames: boolean;
+  rest: boolean;
+  onClose: () => void;
+};
+
+/** Panel con las notas y el tiempo registrado del día seleccionado. */
+function DayDetail({ day, habits, showNames, rest, onClose }: DayDetailProps) {
+  const t = useT();
+  const msg = t.habits.charts;
+  const locale = useIntlLocale();
+  const entries = entriesForDay(habits, day);
+  const total = entries.reduce((sum, e) => sum + e.checkIn.minutes, 0);
+
+  return (
+    <div className="border-border mt-4 rounded-lg border p-3 text-sm">
+      <div className="flex items-center gap-3">
+        <p className="flex-1 font-medium">{formatDate(day, locale)}</p>
+        {entries.length > 0 && <span className="font-medium tabular-nums">{formatMinutes(total)}</span>}
+        <Button size="sm" variant="ghost" aria-label={msg.closeDetail} onClick={onClose} className="h-7">
+          ×
+        </Button>
+      </div>
+      {entries.length === 0 ? (
+        <p className="text-muted mt-1">{rest ? t.habits.restDay : msg.noActivity}</p>
+      ) : (
+        <ul className="divide-border mt-1 divide-y">
+          {entries.map(({ habit, checkIn }) => (
+            <li key={checkIn.id} className="flex items-start gap-3 py-2">
+              <span
+                aria-hidden
+                className="mt-1.5 size-2.5 shrink-0 rounded-full"
+                style={{ backgroundColor: habit.color }}
+              />
+              <div className="min-w-0 flex-1">
+                {showNames && <p className="font-medium">{habit.name}</p>}
+                {checkIn.comment ? (
+                  <p className="break-words whitespace-pre-line">{checkIn.comment}</p>
+                ) : (
+                  <p className="text-muted">{msg.noNote}</p>
+                )}
+              </div>
+              <span className="whitespace-nowrap tabular-nums">{formatMinutes(checkIn.minutes)}</span>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
   );
 }
 
@@ -230,9 +325,11 @@ function MonthGrid({ from, to, cell }: GridProps) {
           {d}
         </span>
       ))}
-      {weeks.flat().map((day) =>
-        day < from || day > to ? <span key={day} className="size-9 sm:size-11" /> : cell(day),
-      )}
+      {weeks
+        .flat()
+        .map((day) =>
+          day < from || day > to ? <span key={day} className="size-9 sm:size-11" /> : cell(day),
+        )}
     </div>
   );
 }
