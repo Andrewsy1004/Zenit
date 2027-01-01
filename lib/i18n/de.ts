@@ -233,6 +233,8 @@ export const de = {
     history: "Verlauf",
     noHistory: "Noch keine Einträge.",
     showMore: "Mehr anzeigen",
+    noHistoryPeriod: "Keine Einträge in diesem Zeitraum.",
+    recent: "Aktuell",
     calendar: "Kalender",
     calendarHint: "Intensiver = mehr Minuten an diesem Tag.",
     charts: {

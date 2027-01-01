@@ -1,24 +1,15 @@
 "use client";
 
-import { type ReactNode, useState } from "react";
+import { useState } from "react";
 
 import { ChartCard, useChartPalette } from "@/components/charts";
 import { Button, Select } from "@/components/ui";
-import { addDays, cn, daysBetween, formatDate, fromIsoDate, useIntlLocale, useT } from "@/lib";
+import { daysBetween, formatDate, useIntlLocale, useT } from "@/lib";
 
-import {
-  activityByDay,
-  type ActivityView,
-  formatMinutes,
-  isScheduled,
-  periodRange,
-  shiftPeriod,
-  weekdaysMondayFirst,
-  weekStart,
-} from "../domain";
+import { activityByDay, type ActivityView, formatMinutes, isScheduled, periodRange } from "../domain";
 import type { HabitDTO } from "../types";
 
-import { useScrollToTarget } from "./use-scroll-to-target";
+import { DayCell, MonthGrid, PeriodNav, ViewToggle, WeeksGrid } from "./period-calendar";
 
 const ALL = "all";
 
@@ -47,20 +38,12 @@ export function ActivityHeatmap({ habits, today, className }: Props) {
   const lastDay = to < today ? to : today;
   const elapsed = from <= today ? daysBetween(from, lastDay) : [];
   const active = elapsed.filter((d) => activity.has(d));
-  const atCurrent = shiftPeriod(view, anchor, 1) > today;
 
   // Escala de intensidad: el máximo de minutos del periodo.
   const max = Math.max(0, ...active.map((d) => activity.get(d)!.minutes));
 
-  const periodLabel = new Intl.DateTimeFormat(locale, {
-    year: "numeric",
-    ...(view === "month" ? { month: "long" } : {}),
-    timeZone: "UTC",
-  }).format(fromIsoDate(from));
-
   const cell = (day: string, size: "sm" | "lg") => {
     const a = activity.get(day);
-    const future = day > today;
     const rest = habit ? !isScheduled(day, habit.scheduleDays) : false;
     const detail = a
       ? habit
@@ -73,41 +56,18 @@ export function ActivityHeatmap({ habits, today, className }: Props) {
     const opacity = !a ? 0 : max === 0 ? 1 : 0.35 + 0.65 * Math.min(1, a.minutes / max);
     const isSelected = day === selectedDay;
     return (
-      <button
+      <DayCell
         key={day}
-        type="button"
-        title={label}
-        aria-label={label}
-        aria-pressed={isSelected}
-        disabled={future}
-        onClick={() => setSelectedDay(isSelected ? null : day)}
-        className={cn(
-          "border-border relative cursor-pointer rounded-sm border",
-          "focus-visible:outline-ring focus-visible:outline-2 focus-visible:outline-offset-1",
-          size === "sm"
-            ? "size-5 sm:size-3.5"
-            : "flex aspect-square w-full items-center justify-center sm:size-11",
-          // Los días futuros se insinúan para que la cuadrícula no quede vacía a inicios de año.
-          future && "cursor-default opacity-40",
-          rest && !a && "border-dashed opacity-60",
-          day === today && "border-foreground",
-          isSelected && "outline-ring outline-2 outline-offset-1",
-        )}
-      >
-        <span
-          aria-hidden
-          className="absolute inset-0 rounded-[1px]"
-          style={{ backgroundColor: color, opacity }}
-        />
-        {size === "lg" && (
-          <span
-            aria-hidden
-            className={cn("relative text-xs tabular-nums", a ? "font-semibold" : "text-muted")}
-          >
-            {Number(day.slice(8))}
-          </span>
-        )}
-      </button>
+        day={day}
+        today={today}
+        size={size}
+        label={label}
+        color={color}
+        opacity={opacity}
+        rest={rest}
+        selected={isSelected}
+        onSelect={() => setSelectedDay(isSelected ? null : day)}
+      />
     );
   };
 
@@ -138,42 +98,15 @@ export function ActivityHeatmap({ habits, today, className }: Props) {
           </option>
         ))}
       </Select>
-      <div className="border-border flex rounded-lg border p-0.5" role="group">
-        {(["year", "month"] as const).map((v) => (
-          <Button
-            key={v}
-            size="sm"
-            variant={view === v ? "secondary" : "ghost"}
-            aria-pressed={view === v}
-            onClick={() => changeView(v)}
-            className="h-7"
-          >
-            {v === "year" ? msg.year : msg.month}
-          </Button>
-        ))}
-      </div>
-      <div className="flex items-center gap-1">
-        <Button
-          size="sm"
-          variant="ghost"
-          aria-label={msg.previous}
-          onClick={() => changeAnchor(shiftPeriod(view, anchor, -1))}
-        >
-          ‹
-        </Button>
-        <span className="min-w-28 text-center text-sm font-medium capitalize tabular-nums">
-          {periodLabel}
-        </span>
-        <Button
-          size="sm"
-          variant="ghost"
-          aria-label={msg.next}
-          disabled={atCurrent}
-          onClick={() => changeAnchor(shiftPeriod(view, anchor, 1))}
-        >
-          ›
-        </Button>
-      </div>
+      <ViewToggle
+        value={view}
+        options={[
+          ["year", msg.year],
+          ["month", msg.month],
+        ]}
+        onChange={changeView}
+      />
+      <PeriodNav view={view} anchor={anchor} today={today} onChange={changeAnchor} />
     </div>
   );
 
@@ -189,7 +122,7 @@ export function ActivityHeatmap({ habits, today, className }: Props) {
       }}
     >
       {view === "year" ? (
-        <YearGrid from={from} to={to} lastDay={lastDay} cell={(d) => cell(d, "sm")} />
+        <WeeksGrid from={from} to={to} lastDay={lastDay} cell={(d) => cell(d, "sm")} />
       ) : (
         <MonthGrid from={from} to={to} cell={(d) => cell(d, "lg")} />
       )}
@@ -267,89 +200,4 @@ function DayDetail({ day, habits, showNames, rest, onClose }: DayDetailProps) {
       )}
     </div>
   );
-}
-
-type GridProps = { from: string; to: string; cell: (day: string) => ReactNode };
-
-/** Columnas = semanas (lunes a domingo); los días fuera del año quedan vacíos. */
-function YearGrid({ from, to, lastDay, cell }: GridProps & { lastDay: string }) {
-  const scroller = useScrollToTarget<HTMLDivElement>(lastDay);
-  const msg = useT().habits;
-  const locale = useIntlLocale();
-  const weeks = weekColumns(from, to);
-  const monthFmt = new Intl.DateTimeFormat(locale, { month: "short", timeZone: "UTC" });
-
-  return (
-    <div ref={scroller} className="[scrollbar-width:thin] overflow-x-auto pb-1">
-      <div className="inline-flex flex-col gap-1">
-        <div className="flex gap-1 pl-6">
-          {weeks.map((days, w) => {
-            const first = days.find((d) => d >= from && d <= to)!;
-            const prev = w > 0 ? weeks[w - 1].find((d) => d >= from && d <= to)! : null;
-            const showMonth = !prev || prev.slice(5, 7) !== first.slice(5, 7);
-            return (
-              <span
-                key={days[0]}
-                className="text-muted relative h-3 w-5 shrink-0 text-[10px] leading-none sm:w-3.5"
-              >
-                {showMonth && (
-                  <span className="absolute left-0 whitespace-nowrap">
-                    {monthFmt.format(fromIsoDate(first)).replace(".", "")}
-                  </span>
-                )}
-              </span>
-            );
-          })}
-        </div>
-        <div className="flex gap-1">
-          <div className="text-muted bg-surface sticky left-0 z-1 grid w-5 grid-rows-7 gap-1 text-[10px] leading-none">
-            {weekdaysMondayFirst(msg).map((d, i) => (
-              <span key={i} className="flex h-5 items-center sm:h-3.5">
-                {i % 2 === 0 ? d : ""}
-              </span>
-            ))}
-          </div>
-          {weeks.map((days) => (
-            <div
-              key={days[0]}
-              data-scroll-target={days.includes(lastDay) || undefined}
-              className="grid grid-rows-7 gap-1"
-            >
-              {days.map((day) =>
-                day < from || day > to ? <span key={day} className="size-5 sm:size-3.5" /> : cell(day),
-              )}
-            </div>
-          ))}
-        </div>
-      </div>
-    </div>
-  );
-}
-
-/** Calendario del mes: filas = semanas, columnas lunes a domingo. */
-function MonthGrid({ from, to, cell }: GridProps) {
-  const msg = useT().habits;
-  const weeks = weekColumns(from, to);
-
-  return (
-    <div className="grid grid-cols-7 gap-1.5 sm:inline-grid">
-      {weekdaysMondayFirst(msg).map((d, i) => (
-        <span key={i} className="text-muted text-center text-xs">
-          {d}
-        </span>
-      ))}
-      {weeks
-        .flat()
-        .map((day) => (day < from || day > to ? <span key={day} className="sm:size-11" /> : cell(day)))}
-    </div>
-  );
-}
-
-/** Semanas completas (lunes a domingo) que cubren `from`..`to`. */
-function weekColumns(from: string, to: string): string[][] {
-  const out: string[][] = [];
-  for (let start = weekStart(from); start <= to; start = addDays(start, 7)) {
-    out.push(Array.from({ length: 7 }, (_, d) => addDays(start, d)));
-  }
-  return out;
 }

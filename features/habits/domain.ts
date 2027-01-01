@@ -130,6 +130,15 @@ export function shiftPeriod(view: ActivityView, anchor: string, step: number): s
   return view === "year" ? `${y + step}-01-01` : toIsoDate(new Date(Date.UTC(y, m - 1 + step, 1)));
 }
 
+/** "2026" o "diciembre de 2026" para el periodo que empieza en `from`. */
+export function formatPeriod(view: ActivityView, from: string, locale: string): string {
+  return new Intl.DateTimeFormat(locale, {
+    year: "numeric",
+    ...(view === "month" ? { month: "long" } : {}),
+    timeZone: "UTC",
+  }).format(fromIsoDate(from));
+}
+
 /** Minutos totales y número de hábitos con registro por día, sumando varias listas. */
 export function activityByDay(lists: DatedMinutes[][]): Map<string, { minutes: number; count: number }> {
   const out = new Map<string, { minutes: number; count: number }>();

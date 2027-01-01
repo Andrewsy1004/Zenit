@@ -8,6 +8,7 @@ import {
   completionRate,
   currentStreak,
   formatMinutes,
+  formatPeriod,
   formatSchedule,
   groupByMonth,
   isScheduled,
@@ -47,6 +48,14 @@ describe("longestStreak", () => {
 
   it("vacío = 0", () => {
     expect(longestStreak([])).toBe(0);
+  });
+});
+
+describe("formatPeriod", () => {
+  it("año, o mes con año", () => {
+    expect(formatPeriod("year", "2026-01-01", "es-CO")).toBe("2026");
+    expect(formatPeriod("month", "2026-12-01", "es-CO")).toBe("diciembre de 2026");
+    expect(formatPeriod("month", "2026-12-01", "en-US")).toBe("December 2026");
   });
 });
 

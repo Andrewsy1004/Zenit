@@ -9,21 +9,23 @@ import { addDays, cn, formatDate, formatMonth, formatWeekday, useIntlLocale, use
 
 import { deleteHabit, setHabitArchived } from "../actions";
 import {
+  type ActivityView,
   completionRate,
   currentStreak,
   formatMinutes,
+  formatPeriod,
   formatSchedule,
   groupByMonth,
   isScheduled,
   longestStreak,
-  weekdaysMondayFirst,
+  periodRange,
   weekStart,
 } from "../domain";
 import type { HabitCheckInDTO, HabitDTO } from "../types";
 
 import { CheckInForm } from "./check-in-form";
 import { HabitForm } from "./habit-form";
-import { useScrollToTarget } from "./use-scroll-to-target";
+import { DayCell, MonthGrid, PeriodNav, ViewToggle, WeeksGrid } from "./period-calendar";
 
 const CALENDAR_WEEKS = 18;
 /** En móvil las acciones ocupan su propia fila, con borde y altura táctil. */
@@ -38,9 +40,26 @@ export function HabitDetail({ habit, today }: { habit: HabitDTO; today: string }
   const locale = useIntlLocale();
   const [editing, setEditing] = useState(false);
   const [selected, setSelected] = useState<string | null>(null);
+  const [view, setView] = useState<CalendarView>("recent");
+  const [anchor, setAnchor] = useState(today);
   const [pending, startTransition] = useTransition();
   const closeEdit = useCallback(() => setEditing(false), []);
   const closeDay = useCallback(() => setSelected(null), []);
+
+  // El filtro afecta al calendario y al historial; "recientes" deja el historial completo.
+  const from =
+    view === "recent" ? addDays(weekStart(today), -7 * (CALENDAR_WEEKS - 1)) : periodRange(view, anchor).from;
+  const to = view === "recent" ? addDays(weekStart(today), 6) : periodRange(view, anchor).to;
+  const history =
+    view === "recent" ? habit.checkIns : habit.checkIns.filter((c) => c.date >= from && c.date <= to);
+  const changeView = (next: CalendarView) => {
+    setView(next);
+    setSelected(null);
+  };
+  const changeAnchor = (next: string) => {
+    setAnchor(next);
+    setSelected(null);
+  };
 
   const dates = habit.checkIns.map((c) => c.date);
   const byDate = new Map(habit.checkIns.map((c) => [c.date, c]));
@@ -122,10 +141,31 @@ export function HabitDetail({ habit, today }: { habit: HabitDTO; today: string }
       </dl>
 
       <Card>
-        <CardTitle>{msg.calendar}</CardTitle>
-        <p className="text-muted mt-0.5 text-xs">{msg.calendarHint}</p>
+        <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-3">
+          <div>
+            <CardTitle>{msg.calendar}</CardTitle>
+            <p className="text-muted mt-0.5 text-xs">{msg.calendarHint}</p>
+          </div>
+          <div className="flex w-full flex-wrap items-center justify-between gap-2 sm:w-auto sm:justify-end">
+            {view !== "recent" && (
+              <PeriodNav view={view} anchor={anchor} today={today} onChange={changeAnchor} />
+            )}
+            <ViewToggle
+              value={view}
+              options={[
+                ["recent", msg.recent],
+                ["month", msg.charts.month],
+                ["year", msg.charts.year],
+              ]}
+              onChange={changeView}
+            />
+          </div>
+        </div>
         <Calendar
           byDate={byDate}
+          view={view}
+          from={from}
+          to={to}
           today={today}
           color={habit.color}
           target={habit.targetMinutes}
@@ -155,9 +195,16 @@ export function HabitDetail({ habit, today }: { habit: HabitDTO; today: string }
       </Card>
 
       <Card>
-        <CardTitle>{msg.history}</CardTitle>
+        <CardTitle>
+          {msg.history}
+          {view !== "recent" && (
+            <span className="text-muted font-normal"> · {formatPeriod(view, from, locale)}</span>
+          )}
+        </CardTitle>
         <History
-          checkIns={habit.checkIns}
+          key={`${view}-${from}`}
+          checkIns={history}
+          emptyText={habit.checkIns.length === 0 ? msg.noHistory : msg.noHistoryPeriod}
           color={habit.color}
           target={habit.targetMinutes}
           selected={selected}
@@ -179,8 +226,13 @@ function Stat({ label, value, hint }: { label: string; value: string; hint?: str
   );
 }
 
+type CalendarView = "recent" | ActivityView;
+
 type CalendarProps = {
   byDate: Map<string, HabitCheckInDTO>;
+  view: CalendarView;
+  from: string;
+  to: string;
   today: string;
   color: string;
   target: number | null;
@@ -189,21 +241,26 @@ type CalendarProps = {
   onSelect: (date: string) => void;
 };
 
-/**
- * Cuadrícula tipo "contribuciones": columnas = semanas (lunes a domingo), intensidad = minutos.
- * Los días de descanso (no programados) llevan borde punteado.
- */
-function Calendar({ byDate, today, color, target, schedule, selected, onSelect }: CalendarProps) {
+/** Cuadrícula del periodo: por semanas (recientes, año) o calendario del mes. Intensidad = minutos. */
+function Calendar({
+  byDate,
+  view,
+  from,
+  to,
+  today,
+  color,
+  target,
+  schedule,
+  selected,
+  onSelect,
+}: CalendarProps) {
   const msg = useT().habits;
   const locale = useIntlLocale();
-  const scroller = useScrollToTarget<HTMLDivElement>(today);
-  const first = addDays(weekStart(today), -7 * (CALENDAR_WEEKS - 1));
-  const weeks = Array.from({ length: CALENDAR_WEEKS }, (_, w) =>
-    Array.from({ length: 7 }, (_, d) => addDays(first, w * 7 + d)),
-  );
   // Escala: el objetivo diario, o el máximo registrado en el periodo.
   let max = target ?? 0;
-  if (!target) for (const c of byDate.values()) if (c.date >= first) max = Math.max(max, c.minutes);
+  if (!target) {
+    for (const c of byDate.values()) if (c.date >= from && c.date <= to) max = Math.max(max, c.minutes);
+  }
 
   const intensity = (c: HabitCheckInDTO | undefined) => {
     if (!c) return 0;
@@ -211,61 +268,39 @@ function Calendar({ byDate, today, color, target, schedule, selected, onSelect }
     return 0.35 + 0.65 * Math.min(1, c.minutes / max);
   };
 
+  const cell = (day: string) => {
+    const c = byDate.get(day);
+    const rest = !isScheduled(day, schedule);
+    return (
+      <DayCell
+        key={day}
+        day={day}
+        today={today}
+        size={view === "month" ? "lg" : "sm"}
+        label={`${formatDate(day, locale)}: ${c ? formatMinutes(c.minutes) : rest ? msg.restDay : msg.pending}`}
+        color={color}
+        opacity={intensity(c)}
+        rest={rest}
+        selected={selected === day}
+        onSelect={() => onSelect(day)}
+      />
+    );
+  };
+
   return (
-    <div ref={scroller} className="mt-3 [scrollbar-width:thin] overflow-x-auto py-1 pr-1">
-      <div className="flex w-max gap-1">
-        <div className="text-muted bg-surface sticky left-0 z-1 grid grid-rows-7 gap-1 pr-1 text-[10px] leading-none">
-          {weekdaysMondayFirst(msg).map((d, i) => (
-            <span key={i} className="flex h-6 w-4 items-center sm:h-4">
-              {d}
-            </span>
-          ))}
-        </div>
-        {weeks.map((days) => (
-          <div
-            key={days[0]}
-            data-scroll-target={days[0] === weekStart(today) || undefined}
-            className="grid grid-rows-7 gap-1"
-          >
-            {days.map((day) => {
-              const c = byDate.get(day);
-              const future = day > today;
-              const rest = !isScheduled(day, schedule);
-              const label = `${formatDate(day, locale)}: ${c ? formatMinutes(c.minutes) : rest ? msg.restDay : msg.pending}`;
-              return (
-                <button
-                  key={day}
-                  type="button"
-                  disabled={future}
-                  title={label}
-                  aria-label={label}
-                  aria-pressed={selected === day}
-                  onClick={() => onSelect(day)}
-                  className={cn(
-                    "border-border relative size-6 rounded-sm border transition disabled:invisible sm:size-4",
-                    "focus-visible:outline-ring focus-visible:outline-2 focus-visible:outline-offset-1",
-                    rest && !c && "border-dashed opacity-60",
-                    selected === day && "ring-foreground ring-2",
-                    day === today && "border-foreground",
-                  )}
-                >
-                  <span
-                    aria-hidden
-                    className="absolute inset-0 rounded-[1px]"
-                    style={{ backgroundColor: color, opacity: intensity(c) }}
-                  />
-                </button>
-              );
-            })}
-          </div>
-        ))}
-      </div>
+    <div className="mt-4">
+      {view === "month" ? (
+        <MonthGrid from={from} to={to} cell={cell} />
+      ) : (
+        <WeeksGrid from={from} to={to} lastDay={to < today ? to : today} cell={cell} />
+      )}
     </div>
   );
 }
 
 type HistoryProps = {
   checkIns: HabitCheckInDTO[];
+  emptyText: string;
   color: string;
   target: number | null;
   selected: string | null;
@@ -273,11 +308,11 @@ type HistoryProps = {
 };
 
 /** Registros agrupados por mes. Los totales son del mes completo aunque falten filas por mostrar. */
-function History({ checkIns, color, target, selected, onSelect }: HistoryProps) {
+function History({ checkIns, emptyText, color, target, selected, onSelect }: HistoryProps) {
   const msg = useT().habits;
   const locale = useIntlLocale();
   const [visible, setVisible] = useState(HISTORY_INITIAL);
-  if (checkIns.length === 0) return <p className="text-muted mt-2 text-sm">{msg.noHistory}</p>;
+  if (checkIns.length === 0) return <p className="text-muted mt-2 text-sm">{emptyText}</p>;
 
   const totals = new Map(groupByMonth(checkIns).map((g) => [g.month, g]));
   return (

@@ -228,6 +228,8 @@ export const es = {
     history: "Historial",
     noHistory: "Sin registros todavía.",
     showMore: "Ver más",
+    noHistoryPeriod: "Sin registros en este periodo.",
+    recent: "Recientes",
     calendar: "Calendario",
     calendarHint: "Más intenso = más minutos ese día.",
     // Gráficos

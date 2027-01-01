@@ -230,6 +230,8 @@ export const en = {
     history: "History",
     noHistory: "No entries yet.",
     showMore: "Show more",
+    noHistoryPeriod: "No entries in this period.",
+    recent: "Recent",
     calendar: "Calendar",
     calendarHint: "Darker = more minutes that day.",
     charts: {
