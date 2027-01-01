@@ -264,8 +264,6 @@ export const en = {
   profile: {
     title: "My profile",
     subtitle: "Your account information.",
-    name: "Name",
-    email: "Email",
     currency: "Currency",
     memberSince: "Member since",
     provider: "Sign-in method",
@@ -274,6 +272,7 @@ export const en = {
     categories: "Categories",
     notAvailable: "Not available",
     appearance: "Appearance",
+    languageHint: "Saved on this device. The page reloads when you change it.",
     appearanceHint: "Saved on this device and applied right away.",
   },
   theme: {

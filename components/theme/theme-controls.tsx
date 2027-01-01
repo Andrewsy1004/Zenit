@@ -57,7 +57,8 @@ export function ThemeModeSwitch({ showLabels = false }: { showLabels?: boolean }
           title={t.modes[m]}
           onClick={() => saveTheme({ mode: m })}
           className={cn(
-            "flex flex-1 items-center justify-center gap-2 rounded-md px-3 py-1.5 transition",
+            "flex flex-1 items-center justify-center rounded-md transition",
+            showLabels ? "flex-col gap-1 px-1 py-2 sm:flex-row sm:gap-2 sm:px-3 sm:py-1.5" : "px-3 py-1.5",
             "focus-visible:outline-ring focus-visible:outline-2",
             mode === m ? "bg-surface text-foreground shadow-sm" : "text-muted hover:text-foreground",
           )}

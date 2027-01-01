@@ -8,10 +8,12 @@ import { changeLocale, cn, LOCALE_NAMES, LOCALES, type Locale, useLocale, useT }
 /**
  * Selector de idioma. Guarda la elección en una cookie y recarga la página en ese idioma.
  * - `default` (menú de usuario): control segmentado ES / EN / DE, como el de tema.
+ * - `full` (perfil): mismo control a todo el ancho, con el nombre de cada idioma.
  * - `landing`: botón compacto con globo y un panel oscuro (el <select> nativo no respeta el tema).
  */
-export function LanguageSelect({ variant = "default" }: { variant?: "default" | "landing" }) {
-  return variant === "landing" ? <LanguageMenu /> : <LanguageSegments />;
+export function LanguageSelect({ variant = "default" }: { variant?: "default" | "full" | "landing" }) {
+  if (variant === "landing") return <LanguageMenu />;
+  return variant === "full" ? <LanguageOptions /> : <LanguageSegments />;
 }
 
 function select(current: Locale, next: Locale) {
@@ -50,6 +52,37 @@ function LanguageSegments() {
           </button>
         ))}
       </div>
+    </div>
+  );
+}
+
+function LanguageOptions() {
+  const locale = useLocale();
+  const t = useT();
+  return (
+    <div
+      role="radiogroup"
+      aria-label={t.nav.language}
+      className="border-border bg-background flex rounded-lg border p-0.5 text-sm"
+    >
+      {LOCALES.map((code) => (
+        <button
+          key={code}
+          type="button"
+          role="radio"
+          aria-checked={locale === code}
+          lang={code}
+          onClick={() => select(locale, code)}
+          className={cn(
+            "flex flex-1 flex-col items-center justify-center gap-1 rounded-md px-1 py-2 transition sm:flex-row sm:gap-2 sm:px-3 sm:py-1.5",
+            "focus-visible:outline-ring focus-visible:outline-2",
+            locale === code ? "bg-surface text-foreground shadow-sm" : "text-muted hover:text-foreground",
+          )}
+        >
+          <Flag locale={code} className="h-3 w-[1.125rem]" />
+          {LOCALE_NAMES[code]}
+        </button>
+      ))}
     </div>
   );
 }

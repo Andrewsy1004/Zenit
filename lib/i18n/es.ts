@@ -263,8 +263,6 @@ export const es = {
   profile: {
     title: "Mi perfil",
     subtitle: "Información de tu cuenta.",
-    name: "Nombre",
-    email: "Correo electrónico",
     currency: "Moneda",
     memberSince: "Miembro desde",
     provider: "Inicio de sesión",
@@ -273,6 +271,7 @@ export const es = {
     categories: "Categorías",
     notAvailable: "No disponible",
     appearance: "Apariencia",
+    languageHint: "Se guarda en este dispositivo. La página se recarga al cambiarlo.",
     appearanceHint: "Se guarda en este dispositivo y se aplica al instante.",
   },
   theme: {
