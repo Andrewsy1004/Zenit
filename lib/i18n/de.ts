@@ -321,6 +321,13 @@ export const de = {
     none: "Keine",
     genericError: "Etwas ist schiefgelaufen.",
     validationError: "Prüfe die markierten Felder.",
+    confirmDelete: "Löschen?",
+    pagination: {
+      previous: "Zurück",
+      next: "Weiter",
+      range: (from: number, to: number, total: number) => `${from}–${to} von ${total}`,
+      page: (current: number, total: number) => `Seite ${current} von ${total}`,
+    },
   },
   type: {
     INCOME: "Einnahme",
@@ -329,6 +336,12 @@ export const de = {
   categories: {
     title: "Kategorien",
     new: "Neue Kategorie",
+    list: "Deine Kategorien",
+    allTypes: "Alle",
+    create: "Kategorie erstellen",
+    customColor: "Eigene",
+    emptyFiltered: "Keine Kategorien dieses Typs.",
+    pages: "Kategorieseiten",
     name: "Name",
     type: "Typ",
     color: "Farbe",
@@ -347,6 +360,7 @@ export const de = {
     hasTransactions: "Enthält Buchungen: Ordne sie neu zu oder archiviere die Kategorie.",
     groups: {
       title: "Gruppen",
+      count: (n: number) => (n === 1 ? "1 Kategorie" : `${n} Kategorien`),
       new: "Neue Gruppe",
       name: "Gruppenname",
       empty: "Noch keine Gruppen.",
@@ -372,12 +386,7 @@ export const de = {
     downloadPdf: "PDF herunterladen",
     list: "Liste",
     amountHint: "z. B. 1.250.000",
-    pagination: {
-      label: "Buchungsseiten",
-      previous: "Zurück",
-      next: "Weiter",
-      range: (from: number, to: number, total: number) => `${from}–${to} von ${total}`,
-    },
+    pages: "Buchungsseiten",
     actions: "Aktionen",
     filters: {
       toggle: "Filter",

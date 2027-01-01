@@ -10,6 +10,7 @@ export {
   updateCategory,
   updateGroup,
 } from "./actions";
+export { CATEGORY_PAGE_SIZE, countByGroup, listCategories, parseCategoryType } from "./domain";
 export { categorySchemas } from "./schemas";
 export type { CategoryInput, GroupInput } from "./schemas";
 export type { CategoryDTO, CategoryGroupDTO } from "./types";

@@ -1,5 +1,6 @@
 import Link from "next/link";
 
+import { SegmentedNav } from "@/components/ui";
 import { cn, formatMonth, shiftMonth } from "@/lib";
 import { getIntlLocale, getT } from "@/lib/server";
 
@@ -31,7 +32,7 @@ export async function PeriodFilter({
   return (
     <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
       <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
-        <Segmented
+        <SegmentedNav
           label={t.dashboard.period}
           items={MONTH_PRESETS.map((n) => ({
             href: href({ months: n }),
@@ -52,7 +53,7 @@ export async function PeriodFilter({
           nextHref={shown < currentMonth ? href({ month: shiftMonth(shown, 1) }) : null}
         />
       </div>
-      <Segmented
+      <SegmentedNav
         label={t.dashboard.charts.expenseBreakdown}
         items={[
           { href: href({ by: "category" }), label: t.dashboard.byCategory, active: period.by === "category" },
@@ -124,36 +125,6 @@ function MonthStepper({
           <span aria-hidden>›</span>
         </span>
       )}
-    </nav>
-  );
-}
-
-function Segmented({
-  label,
-  items,
-}: {
-  label: string;
-  items: { href: string; label: string; active: boolean }[];
-}) {
-  return (
-    <nav
-      aria-label={label}
-      className="border-border bg-surface flex rounded-lg border p-0.5 text-sm sm:inline-flex"
-    >
-      {items.map((item) => (
-        <Link
-          key={item.href}
-          href={item.href}
-          scroll={false}
-          aria-current={item.active ? "page" : undefined}
-          className={cn(
-            "flex-1 rounded-md px-3 py-2 text-center whitespace-nowrap transition sm:flex-none sm:py-1.5",
-            item.active ? "bg-primary text-primary-foreground" : "text-muted hover:text-foreground",
-          )}
-        >
-          {item.label}
-        </Link>
-      ))}
     </nav>
   );
 }

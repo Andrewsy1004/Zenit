@@ -317,6 +317,13 @@ export const es = {
     none: "Ninguno",
     genericError: "Algo salió mal.",
     validationError: "Revisa los campos marcados.",
+    confirmDelete: "¿Eliminar?",
+    pagination: {
+      previous: "Anterior",
+      next: "Siguiente",
+      range: (from: number, to: number, total: number) => `${from}–${to} de ${total}`,
+      page: (current: number, total: number) => `Página ${current} de ${total}`,
+    },
   },
   type: {
     INCOME: "Ingreso",
@@ -325,6 +332,12 @@ export const es = {
   categories: {
     title: "Categorías",
     new: "Nueva categoría",
+    list: "Tus categorías",
+    allTypes: "Todas",
+    create: "Crear categoría",
+    customColor: "Personalizado",
+    emptyFiltered: "No hay categorías de este tipo.",
+    pages: "Páginas de categorías",
     name: "Nombre",
     type: "Tipo",
     color: "Color",
@@ -343,6 +356,7 @@ export const es = {
     hasTransactions: "Tiene movimientos: reasígnalos o archívala.",
     groups: {
       title: "Grupos",
+      count: (n: number) => (n === 1 ? "1 categoría" : `${n} categorías`),
       new: "Nuevo grupo",
       name: "Nombre del grupo",
       empty: "Sin grupos todavía.",
@@ -368,12 +382,7 @@ export const es = {
     downloadPdf: "Descargar PDF",
     list: "Listado",
     amountHint: "Ej. 1.250.000",
-    pagination: {
-      label: "Páginas de movimientos",
-      previous: "Anterior",
-      next: "Siguiente",
-      range: (from: number, to: number, total: number) => `${from}–${to} de ${total}`,
-    },
+    pages: "Páginas de movimientos",
     actions: "Acciones",
     filters: {
       toggle: "Filtros",

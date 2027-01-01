@@ -1,40 +1,35 @@
 import { EmptyState } from "@/components/ui";
 import { getT } from "@/lib/server";
 
-import type { CategoryDTO } from "../types";
+import type { CategoryDTO, CategoryGroupDTO } from "../types";
 
-import { CategoryRowActions } from "./category-row-actions";
+import { CategoryRow } from "./category-row";
 
 /** Server Component: recibe datos ya leídos, no toca Prisma. */
-export async function CategoryList({ categories }: { categories: CategoryDTO[] }) {
+export async function CategoryList({
+  categories,
+  groups,
+  filtered,
+}: {
+  categories: CategoryDTO[];
+  groups: CategoryGroupDTO[];
+  /** Hay un filtro activo: una lista vacía no significa que no existan categorías. */
+  filtered: boolean;
+}) {
   const t = await getT();
   if (categories.length === 0) {
-    return <EmptyState title={t.categories.empty} description={t.categories.emptyAction} />;
+    return filtered ? (
+      <EmptyState title={t.categories.emptyFiltered} />
+    ) : (
+      <EmptyState title={t.categories.empty} description={t.categories.emptyAction} />
+    );
   }
 
   return (
     <ul className="divide-border divide-y">
       {categories.map((category) => (
-        <li key={category.id} className="flex items-center justify-between gap-3 py-3">
-          <div className="flex min-w-0 items-center gap-3">
-            <span
-              aria-hidden
-              className="size-3 shrink-0 rounded-full"
-              style={{ backgroundColor: category.color }}
-            />
-            <div className="min-w-0">
-              <p className="truncate font-medium">
-                {category.name}
-                {category.archived && (
-                  <span className="text-muted ml-2 text-xs">({t.categories.archived})</span>
-                )}
-              </p>
-              <p className="text-muted text-xs">
-                {t.type[category.type]} · {category.groupName ?? t.categories.noGroup}
-              </p>
-            </div>
-          </div>
-          <CategoryRowActions id={category.id} archived={category.archived} />
+        <li key={category.id} className="py-3 first:pt-0 last:pb-0">
+          <CategoryRow category={category} groups={groups} />
         </li>
       ))}
     </ul>

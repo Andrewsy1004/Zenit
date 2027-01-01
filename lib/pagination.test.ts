@@ -23,7 +23,7 @@ describe("paginate", () => {
     expect(paginate(20, 3, 10)).toMatchObject({ page: 2, from: 11, to: 20 });
   });
 
-  it("sin movimientos", () => {
+  it("sin elementos", () => {
     expect(paginate(0, 4, 10)).toEqual({ page: 1, pageCount: 1, total: 0, from: 0, to: 0 });
   });
 });

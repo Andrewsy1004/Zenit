@@ -1,20 +1,17 @@
 import { io } from "next/cache";
 import { Suspense } from "react";
 
-import { Card, CardTitle, Skeleton } from "@/components/ui";
+import { Card, CardTitle, Pagination, Skeleton } from "@/components/ui";
 import { getCategories, getCategoryGroups } from "@/features/categories/server";
 import {
   DownloadPdfButton,
-  pageHref,
-  parsePage,
   parseTransactionFilters,
   TransactionFilters,
   TransactionForm,
   TransactionList,
-  TransactionPagination,
 } from "@/features/transactions";
 import { getTransactionsPage } from "@/features/transactions/server";
-import { todayIso } from "@/lib";
+import { pageHref, parsePage, todayIso } from "@/lib";
 import { getT } from "@/lib/server";
 
 export default async function TransactionsPage({ searchParams }: PageProps<"/[lang]/movimientos">) {
@@ -57,7 +54,8 @@ async function Transactions({ searchParams }: Pick<PageProps<"/[lang]/movimiento
           <DownloadPdfButton />
         </div>
         <TransactionList transactions={transactions} />
-        <TransactionPagination
+        <Pagination
+          label={t.transactions.pages}
           pagination={pagination}
           previousHref={pageHref("/movimientos", params, pagination.page - 1)}
           nextHref={pageHref("/movimientos", params, pagination.page + 1)}

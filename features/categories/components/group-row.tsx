@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useState, useTransition } from "react";
+import { useActionState, useState } from "react";
 
 import { Button, Field, Input } from "@/components/ui";
 import { initialActionState, useT } from "@/lib";
@@ -8,46 +8,35 @@ import { initialActionState, useT } from "@/lib";
 import { deleteGroup, updateGroup } from "../actions";
 import type { CategoryGroupDTO } from "../types";
 
+import { RowActions } from "./row-actions";
+
+type GroupRowProps = {
+  group: CategoryGroupDTO;
+  /** Categorías que tiene el grupo. */
+  count: number;
+};
+
 /** Fila de grupo: nombre con acciones de editar y eliminar. */
-export function GroupRow({ group }: { group: CategoryGroupDTO }) {
+export function GroupRow({ group, count }: GroupRowProps) {
   const [editing, setEditing] = useState(false);
 
   return editing ? (
     <GroupEditForm group={group} onDone={() => setEditing(false)} />
   ) : (
-    <GroupView group={group} onEdit={() => setEditing(true)} />
+    <GroupView group={group} count={count} onEdit={() => setEditing(true)} />
   );
 }
 
-function GroupView({ group, onEdit }: { group: CategoryGroupDTO; onEdit: () => void }) {
-  const [pending, startTransition] = useTransition();
-  const [error, setError] = useState<string | null>(null);
+function GroupView({ group, count, onEdit }: GroupRowProps & { onEdit: () => void }) {
   const t = useT();
 
-  const remove = () =>
-    startTransition(async () => {
-      const result = await deleteGroup(group.id);
-      setError(result.status === "error" ? (result.message ?? t.common.genericError) : null);
-    });
-
   return (
-    <div className="flex flex-col gap-1">
-      <div className="flex items-center justify-between gap-2">
-        <span className="min-w-0 truncate">{group.name}</span>
-        <div className="flex shrink-0 gap-1">
-          <Button size="sm" variant="ghost" disabled={pending} onClick={onEdit}>
-            {t.common.edit}
-          </Button>
-          <Button size="sm" variant="ghost" disabled={pending} onClick={remove}>
-            {t.common.delete}
-          </Button>
-        </div>
+    <div className="flex items-center justify-between gap-2">
+      <div className="min-w-0">
+        <p className="truncate font-medium">{group.name}</p>
+        <p className="text-muted text-xs">{t.categories.groups.count(count)}</p>
       </div>
-      {error && (
-        <p role="alert" className="text-danger text-xs">
-          {error}
-        </p>
-      )}
+      <RowActions name={group.name} onEdit={onEdit} onDelete={() => deleteGroup(group.id)} />
     </div>
   );
 }

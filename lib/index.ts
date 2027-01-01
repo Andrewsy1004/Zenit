@@ -21,6 +21,8 @@ export {
   toMonthKey,
   todayIso,
 } from "./dates";
+export { pageHref, paginate, parsePage } from "./pagination";
+export type { Pagination } from "./pagination";
 export { isForeignKeyViolation, isUniqueViolation } from "./db-errors";
 export {
   DEFAULT_LANG,

@@ -2,14 +2,15 @@ import "server-only";
 
 import { cacheLife, cacheTag } from "next/cache";
 
-import { cacheTags, toIsoDate } from "@/lib";
+import { cacheTags, paginate, type Pagination, toIsoDate } from "@/lib";
 import { db, requireUser } from "@/lib/server";
 
-import { PAGE_SIZE, paginate, type Pagination } from "./pagination";
 import type { TransactionFilters } from "./schemas";
 import type { TransactionDTO } from "./types";
 import { buildTransactionWhere } from "./where";
 
+/** Movimientos por página en la lista. */
+const PAGE_SIZE = 10;
 /** Tope del extracto PDF: alto para cubrir rangos largos sin generar documentos inmanejables. */
 export const EXPORT_LIMIT = 5000;
 
@@ -19,7 +20,7 @@ export async function getTransactionsPage(
   page: number,
 ): Promise<{ transactions: TransactionDTO[]; pagination: Pagination }> {
   const user = await requireUser();
-  const pagination = paginate(await countTransactionsByUser(user.id, filters), page);
+  const pagination = paginate(await countTransactionsByUser(user.id, filters), page, PAGE_SIZE);
   const skip = (pagination.page - 1) * PAGE_SIZE;
   return { transactions: await getTransactionsByUser(user.id, filters, PAGE_SIZE, skip), pagination };
 }

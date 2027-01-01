@@ -311,6 +311,13 @@ export const en = {
     none: "None",
     genericError: "Something went wrong.",
     validationError: "Check the highlighted fields.",
+    confirmDelete: "Delete?",
+    pagination: {
+      previous: "Previous",
+      next: "Next",
+      range: (from: number, to: number, total: number) => `${from}–${to} of ${total}`,
+      page: (current: number, total: number) => `Page ${current} of ${total}`,
+    },
   },
   type: {
     INCOME: "Income",
@@ -319,6 +326,12 @@ export const en = {
   categories: {
     title: "Categories",
     new: "New category",
+    list: "Your categories",
+    allTypes: "All",
+    create: "Create category",
+    customColor: "Custom",
+    emptyFiltered: "No categories of this type.",
+    pages: "Category pages",
     name: "Name",
     type: "Type",
     color: "Color",
@@ -337,6 +350,7 @@ export const en = {
     hasTransactions: "It has transactions: reassign them or archive it.",
     groups: {
       title: "Groups",
+      count: (n: number) => (n === 1 ? "1 category" : `${n} categories`),
       new: "New group",
       name: "Group name",
       empty: "No groups yet.",
@@ -362,12 +376,7 @@ export const en = {
     downloadPdf: "Download PDF",
     list: "List",
     amountHint: "E.g. 1.250.000",
-    pagination: {
-      label: "Transaction pages",
-      previous: "Previous",
-      next: "Next",
-      range: (from: number, to: number, total: number) => `${from}–${to} of ${total}`,
-    },
+    pages: "Transaction pages",
     actions: "Actions",
     filters: {
       toggle: "Filters",
