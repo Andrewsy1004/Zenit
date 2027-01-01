@@ -2,7 +2,7 @@ import "server-only";
 
 import { cacheLife, cacheTag } from "next/cache";
 
-import { cacheTags, fromIsoDate, toIsoDate } from "@/lib";
+import { cacheTags, fromIsoDate, monthRange, shiftMonth, toIsoDate, toMonthKey } from "@/lib";
 import { db, requireUser } from "@/lib/server";
 
 import {
@@ -17,6 +17,7 @@ import type { DashboardPeriod } from "./schemas";
 export type DashboardRaw = {
   totals: TypeTotal[];
   byCategory: CategoryTotal[];
+  /** Meses del periodo más el mes completo anterior a `from` (para comparar el cierre). */
   byMonth: MonthTypeTotal[];
   /** Saldo (ingresos − gastos) anterior a `from`, para el balance acumulado. */
   opening: number;
@@ -51,6 +52,8 @@ async function getDashboardDataByUser(
   cacheLife("hours");
 
   const range = { gte: fromIsoDate(from), lte: fromIsoDate(to) };
+  const before = monthRange(`${shiftMonth(toMonthKey(from), -1)}-01`);
+  const beforeRange = { gte: fromIsoDate(before.from), lte: fromIsoDate(before.to) };
 
   const [grouped, byMonthRows, openingRows] = await Promise.all([
     db.transaction.groupBy({
@@ -60,7 +63,7 @@ async function getDashboardDataByUser(
     }),
     db.transaction.groupBy({
       by: ["date", "type"],
-      where: { userId, date: range },
+      where: { userId, OR: [{ date: range }, { date: beforeRange }] },
       _sum: { amount: true },
     }),
     db.transaction.groupBy({

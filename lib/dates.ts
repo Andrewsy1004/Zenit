@@ -32,6 +32,12 @@ export function toMonthKey(value: string | Date): string {
   return (typeof value === "string" ? value : toIsoDate(value)).slice(0, 7);
 }
 
+/** Mes a `delta` meses de `monthKey` (YYYY-MM): shiftMonth("2027-01", -1) -> "2026-12". */
+export function shiftMonth(monthKey: string, delta: number): string {
+  const [y, m] = monthKey.split("-").map(Number);
+  return toMonthKey(new Date(Date.UTC(y, m - 1 + delta, 1)));
+}
+
 /** Primer y último día del mes de `reference` (YYYY-MM-DD). */
 export function monthRange(reference: string): { from: string; to: string } {
   const [y, m] = reference.split("-").map(Number);

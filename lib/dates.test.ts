@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { formatWeekday, isIsoDate, monthRange, monthsBetween, todayIso } from "./dates";
+import { formatWeekday, isIsoDate, monthRange, monthsBetween, shiftMonth, todayIso } from "./dates";
 
 describe("dates", () => {
   it("valida fechas ISO reales", () => {
@@ -11,6 +11,12 @@ describe("dates", () => {
 
   it("calcula el rango de un mes", () => {
     expect(monthRange("2028-02-10")).toEqual({ from: "2028-02-01", to: "2028-02-29" });
+  });
+
+  it("desplaza meses cruzando año", () => {
+    expect(shiftMonth("2027-01", -1)).toBe("2026-12");
+    expect(shiftMonth("2026-12", 1)).toBe("2027-01");
+    expect(shiftMonth("2026-06", 0)).toBe("2026-06");
   });
 
   it("lista meses entre dos fechas cruzando año", () => {

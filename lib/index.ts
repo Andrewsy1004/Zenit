@@ -16,6 +16,7 @@ export {
   isIsoDate,
   monthRange,
   monthsBetween,
+  shiftMonth,
   toIsoDate,
   toMonthKey,
   todayIso,

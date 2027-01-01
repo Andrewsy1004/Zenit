@@ -176,6 +176,7 @@ describe("parseDashboardPeriod", () => {
       to: "2026-12-31",
       by: "category",
       months: 6,
+      month: null,
     });
   });
 
@@ -185,7 +186,35 @@ describe("parseDashboardPeriod", () => {
       to: "2026-05-01",
       by: "category",
       months: null,
+      month: null,
     });
+  });
+
+  it("month elige un solo mes y quita el preset", () => {
+    expect(parseDashboardPeriod({ month: "2026-02", months: "3", by: "group" }, today)).toEqual({
+      from: "2026-02-01",
+      to: "2026-02-28",
+      by: "group",
+      months: null,
+      month: "2026-02",
+    });
+    expect(parseDashboardPeriod({ month: "2026-12" }, today)).toMatchObject({ month: "2026-12" });
+  });
+
+  it("ignora meses inválidos o futuros", () => {
+    for (const month of ["2026-13", "2026-1", "nope", "2027-01"]) {
+      expect(parseDashboardPeriod({ month }, today)).toMatchObject({
+        from: "2026-07-01",
+        months: 6,
+        month: null,
+      });
+    }
+  });
+
+  it("from/to tiene prioridad sobre month", () => {
+    expect(
+      parseDashboardPeriod({ from: "2026-01-10", to: "2026-03-05", month: "2026-02" }, today),
+    ).toMatchObject({ from: "2026-01-10", to: "2026-03-05", month: null });
   });
 
   it("acepta presets 3/6/12 y descarta otros", () => {
@@ -242,6 +271,16 @@ describe("monthClose", () => {
       isCurrent: false,
       projectedExpense: null,
       daysElapsed: 31,
+    });
+    expect(close.expenseChange).toBeCloseTo(-0.625);
+  });
+
+  it("un solo mes pasado con el mes anterior antepuesto", () => {
+    const close = monthClose(series, "2027-01-01", { income: 0, expense: 0 })!;
+    expect(close).toMatchObject({
+      month: "2026-12",
+      isCurrent: false,
+      previous: { month: "2026-11", savings: 200 },
     });
     expect(close.expenseChange).toBeCloseTo(-0.625);
   });

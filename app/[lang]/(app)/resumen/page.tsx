@@ -23,12 +23,21 @@ import {
   summarize,
 } from "@/features/dashboard";
 import { getDailyExpenses, getDashboardData } from "@/features/dashboard/server";
-import { addDays, daysBetween, monthsBetween, todayIso } from "@/lib";
-import { getT } from "@/lib/server";
+import {
+  addDays,
+  daysBetween,
+  formatMonth,
+  fromIsoDate,
+  monthsBetween,
+  shiftMonth,
+  todayIso,
+  toMonthKey,
+} from "@/lib";
+import { getIntlLocale, getT } from "@/lib/server";
 
 /** Máximo de porciones en la dona (y de series en el gráfico diario); el resto se junta en "Otros". */
 const MAX_SLICES = 7;
-/** Días del gráfico de gasto diario, terminando hoy o al cierre del periodo. */
+/** Días del gráfico de gasto diario, terminando hoy o al cierre del periodo (con un mes elegido: todo el mes). */
 const DAILY_WINDOW = 30;
 
 export default async function DashboardPage({ searchParams }: PageProps<"/[lang]/resumen">) {
@@ -47,25 +56,29 @@ async function Dashboard({ searchParams }: Pick<PageProps<"/[lang]/resumen">, "s
   const params = await searchParams;
   // Cache Components: `io()` marca que la hora actual se lee por request (no en el static shell).
   await io();
-  const now = new Date();
-  const today = todayIso(undefined, now);
-  const period = parseDashboardPeriod(params, now);
-  const dailyEnd = period.to < today ? period.to : today;
-  const dailyStart = addDays(dailyEnd, -(DAILY_WINDOW - 1));
-  const [data, dailyRows, t] = await Promise.all([
+  const today = todayIso();
+  const currentMonth = toMonthKey(today);
+  const period = parseDashboardPeriod(params, fromIsoDate(today));
+  const dailyEnd = period.month || period.to < today ? period.to : today;
+  const dailyStart = period.month ? period.from : addDays(dailyEnd, -(DAILY_WINDOW - 1));
+  const [data, dailyRows, t, locale] = await Promise.all([
     getDashboardData(period, today),
     getDailyExpenses(dailyStart, dailyEnd),
     getT(),
+    getIntlLocale(),
   ]);
 
   const totals = summarize(data.totals);
-  const series = monthlySeries(monthsBetween(period.from, period.to), data.byMonth);
-  const close = monthClose(series, today, data.previousToDate);
+  const months = monthsBetween(period.from, period.to);
+  const series = monthlySeries(months, data.byMonth);
+  // El cierre se compara con el mes anterior, que puede quedar fuera del periodo.
+  const closeSeries = monthlySeries([shiftMonth(months[0], -1), ...months], data.byMonth);
+  const close = monthClose(closeSeries, today, data.previousToDate);
 
   if (totals.income === 0 && totals.expense === 0) {
     return (
       <>
-        <PeriodFilter period={period} />
+        <PeriodFilter period={period} currentMonth={currentMonth} />
         <KpiCards totals={totals} />
         <EmptyState title={t.dashboard.empty} description={t.transactions.emptyAction} />
       </>
@@ -85,8 +98,12 @@ async function Dashboard({ searchParams }: Pick<PageProps<"/[lang]/resumen">, "s
     otherLabel: t.dashboard.other,
   });
   const hasDaily = daily.totals.some((total) => total > 0);
+  const dailyHint = period.month
+    ? t.dashboard.charts.dailyExpenseMonthHint(formatMonth(period.month, {}, locale))
+    : t.dashboard.charts.dailyExpenseHint;
   const breakdownTitle = `${t.dashboard.charts.expenseBreakdown} · ${period.by === "group" ? t.dashboard.byGroup : t.dashboard.byCategory}`;
 
+  // Con un solo mes, ahorro por mes y balance acumulado serían un único punto: se omiten.
   const charts: BoardItem[] = [
     ...(hasDaily
       ? [
@@ -94,7 +111,7 @@ async function Dashboard({ searchParams }: Pick<PageProps<"/[lang]/resumen">, "s
             id: "daily" as const,
             title: t.dashboard.charts.dailyExpense,
             wide: true,
-            node: <DailyExpenseChart key={period.by} data={daily} />,
+            node: <DailyExpenseChart key={period.by} data={daily} hint={dailyHint} />,
           },
         ]
       : []),
@@ -103,22 +120,34 @@ async function Dashboard({ searchParams }: Pick<PageProps<"/[lang]/resumen">, "s
       title: t.dashboard.charts.incomeVsExpense,
       node: <IncomeExpenseChart series={series} />,
     },
-    { id: "savings", title: t.dashboard.charts.savingsByMonth, node: <SavingsChart series={series} /> },
+    ...(period.month
+      ? []
+      : [
+          {
+            id: "savings" as const,
+            title: t.dashboard.charts.savingsByMonth,
+            node: <SavingsChart series={series} />,
+          },
+        ]),
     {
       id: "breakdown",
       title: breakdownTitle,
       node: <ExpenseBreakdownChart key={period.by} slices={expenses} title={breakdownTitle} />,
     },
-    {
-      id: "balance",
-      title: t.dashboard.charts.cumulativeBalance,
-      node: <BalanceChart points={cumulativeBalance(series, data.opening)} />,
-    },
+    ...(period.month
+      ? []
+      : [
+          {
+            id: "balance" as const,
+            title: t.dashboard.charts.cumulativeBalance,
+            node: <BalanceChart points={cumulativeBalance(series, data.opening)} />,
+          },
+        ]),
   ];
 
   return (
     <>
-      <PeriodFilter period={period} />
+      <PeriodFilter period={period} currentMonth={currentMonth} />
       {close && <MonthCloseCard close={close} />}
       <KpiCards totals={totals} />
       <ChartBoard items={charts} />

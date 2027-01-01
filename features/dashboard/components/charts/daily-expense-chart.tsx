@@ -9,7 +9,7 @@ import { formatDate, formatDay, formatMoney, formatMoneyCompact, useIntlLocale, 
 import type { DailyBreakdown } from "../../domain";
 
 /** Barras apiladas por día y categoría. */
-export function DailyExpenseChart({ data }: { data: DailyBreakdown }) {
+export function DailyExpenseChart({ data, hint }: { data: DailyBreakdown; hint: string }) {
   const t = useT();
   const locale = useIntlLocale();
   const p = useChartPalette();
@@ -29,7 +29,7 @@ export function DailyExpenseChart({ data }: { data: DailyBreakdown }) {
   return (
     <ChartCard
       title={t.dashboard.charts.dailyExpense}
-      hint={t.dashboard.charts.dailyExpenseHint}
+      hint={hint}
       legend={
         <div className="flex max-w-md flex-wrap gap-x-3 gap-y-1">
           {series.map((s) => (
