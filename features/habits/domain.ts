@@ -1,5 +1,5 @@
 // Métricas de hábitos. Funciones puras sobre fechas YYYY-MM-DD (UTC, como el resto de la app).
-import { addDays, type Dictionary, daysBetween, fromIsoDate, monthRange, toIsoDate } from "@/lib";
+import { addDays, type Dictionary, daysBetween, fromIsoDate, monthRange, toIsoDate, toMonthKey } from "@/lib";
 
 type DatedMinutes = { date: string; minutes: number };
 type Schedule = readonly number[];
@@ -146,6 +146,24 @@ export function activityByDay(lists: DatedMinutes[][]): Map<string, { minutes: n
     }
   }
   return out;
+}
+
+/** Agrupa registros ya ordenados por mes (YYYY-MM), conservando el orden, con el total de minutos. */
+export function groupByMonth<T extends DatedMinutes>(
+  checkIns: readonly T[],
+): { month: string; minutes: number; items: T[] }[] {
+  const groups: { month: string; minutes: number; items: T[] }[] = [];
+  for (const c of checkIns) {
+    const month = toMonthKey(c.date);
+    let group = groups.at(-1);
+    if (group?.month !== month) {
+      group = { month, minutes: 0, items: [] };
+      groups.push(group);
+    }
+    group.minutes += c.minutes;
+    group.items.push(c);
+  }
+  return groups;
 }
 
 /** "1 h 30 min", "45 min". */

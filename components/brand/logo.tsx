@@ -33,11 +33,19 @@ export function LogoMark({ className }: { className?: string }) {
   );
 }
 
-export function Logo({ className, markClassName }: { className?: string; markClassName?: string }) {
+export function Logo({
+  className,
+  markClassName,
+  labelClassName,
+}: {
+  className?: string;
+  markClassName?: string;
+  labelClassName?: string;
+}) {
   return (
     <span className={cn("inline-flex items-center gap-2 font-semibold tracking-tight", className)}>
       <LogoMark className={markClassName} />
-      Zenit
+      <span className={labelClassName}>Zenit</span>
     </span>
   );
 }

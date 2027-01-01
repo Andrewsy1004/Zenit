@@ -42,7 +42,12 @@ export default async function AppLayout({ children }: LayoutProps<"/[lang]">) {
       <header className="border-border bg-surface/80 sticky top-0 z-10 border-b backdrop-blur">
         <div className="mx-auto flex h-14 max-w-6xl items-center gap-2 px-4 sm:gap-4">
           <Link href="/" aria-label={t.nav.home} className="flex h-full shrink-0 items-center">
-            <Logo className="text-base leading-none" markClassName="size-7" />
+            {/* En teléfonos angostos solo el símbolo: el selector y el avatar no caben con el nombre. */}
+            <Logo
+              className="text-base leading-none"
+              markClassName="size-7"
+              labelClassName="max-[399px]:hidden"
+            />
           </Link>
           <div aria-hidden className="bg-border hidden h-6 w-px sm:block" />
           {/* La navegación lee la URL: en rutas dinámicas (/habitos/[id]) eso solo se sabe por request. */}

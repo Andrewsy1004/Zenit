@@ -227,6 +227,7 @@ export const es = {
     completionHint: "Días programados con registro en los últimos 30.",
     history: "Historial",
     noHistory: "Sin registros todavía.",
+    showMore: "Ver más",
     calendar: "Calendario",
     calendarHint: "Más intenso = más minutos ese día.",
     // Gráficos

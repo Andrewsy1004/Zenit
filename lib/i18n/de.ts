@@ -232,6 +232,7 @@ export const de = {
     completionHint: "Geplante Tage mit Eintrag in den letzten 30 Tagen.",
     history: "Verlauf",
     noHistory: "Noch keine Einträge.",
+    showMore: "Mehr anzeigen",
     calendar: "Kalender",
     calendarHint: "Intensiver = mehr Minuten an diesem Tag.",
     charts: {

@@ -9,6 +9,7 @@ import {
   currentStreak,
   formatMinutes,
   formatSchedule,
+  groupByMonth,
   isScheduled,
   longestStreak,
   minutesPerDay,
@@ -46,6 +47,22 @@ describe("longestStreak", () => {
 
   it("vacío = 0", () => {
     expect(longestStreak([])).toBe(0);
+  });
+});
+
+describe("groupByMonth", () => {
+  it("agrupa por mes cruzando el año, conserva el orden y suma minutos", () => {
+    const a = { date: "2027-01-01", minutes: 20 };
+    const b = { date: "2026-12-31", minutes: 60 };
+    const c = { date: "2026-12-29", minutes: 45 };
+    expect(groupByMonth([a, b, c])).toEqual([
+      { month: "2027-01", minutes: 20, items: [a] },
+      { month: "2026-12", minutes: 105, items: [b, c] },
+    ]);
+  });
+
+  it("vacío = sin grupos", () => {
+    expect(groupByMonth([])).toEqual([]);
   });
 });
 

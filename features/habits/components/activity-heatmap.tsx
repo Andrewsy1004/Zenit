@@ -18,6 +18,8 @@ import {
 } from "../domain";
 import type { HabitDTO } from "../types";
 
+import { useScrollToTarget } from "./use-scroll-to-target";
+
 const ALL = "all";
 
 type Props = { habits: HabitDTO[]; today: string; className?: string };
@@ -82,8 +84,11 @@ export function ActivityHeatmap({ habits, today, className }: Props) {
         className={cn(
           "border-border relative cursor-pointer rounded-sm border",
           "focus-visible:outline-ring focus-visible:outline-2 focus-visible:outline-offset-1",
-          size === "sm" ? "size-3.5" : "flex size-9 items-center justify-center sm:size-11",
-          future && "invisible",
+          size === "sm"
+            ? "size-5 sm:size-3.5"
+            : "flex aspect-square w-full items-center justify-center sm:size-11",
+          // Los días futuros se insinúan para que la cuadrícula no quede vacía a inicios de año.
+          future && "cursor-default opacity-40",
           rest && !a && "border-dashed opacity-60",
           day === today && "border-foreground",
           isSelected && "outline-ring outline-2 outline-offset-1",
@@ -116,7 +121,7 @@ export function ActivityHeatmap({ habits, today, className }: Props) {
   };
 
   const controls = (
-    <div className="flex flex-wrap items-center gap-2">
+    <div className="flex w-full flex-wrap items-center justify-between gap-2 sm:w-auto sm:justify-end">
       <Select
         aria-label={msg.filterHabit}
         value={habitId}
@@ -124,7 +129,7 @@ export function ActivityHeatmap({ habits, today, className }: Props) {
           setHabitId(e.target.value);
           setSelectedDay(null);
         }}
-        className="h-8 w-auto max-w-48"
+        className="sm:w-auto sm:max-w-48"
       >
         <option value={ALL}>{msg.allHabits}</option>
         {habits.map((h) => (
@@ -184,7 +189,7 @@ export function ActivityHeatmap({ habits, today, className }: Props) {
       }}
     >
       {view === "year" ? (
-        <YearGrid from={from} to={to} cell={(d) => cell(d, "sm")} />
+        <YearGrid from={from} to={to} lastDay={lastDay} cell={(d) => cell(d, "sm")} />
       ) : (
         <MonthGrid from={from} to={to} cell={(d) => cell(d, "lg")} />
       )}
@@ -267,14 +272,15 @@ function DayDetail({ day, habits, showNames, rest, onClose }: DayDetailProps) {
 type GridProps = { from: string; to: string; cell: (day: string) => ReactNode };
 
 /** Columnas = semanas (lunes a domingo); los días fuera del año quedan vacíos. */
-function YearGrid({ from, to, cell }: GridProps) {
+function YearGrid({ from, to, lastDay, cell }: GridProps & { lastDay: string }) {
+  const scroller = useScrollToTarget<HTMLDivElement>(lastDay);
   const msg = useT().habits;
   const locale = useIntlLocale();
   const weeks = weekColumns(from, to);
   const monthFmt = new Intl.DateTimeFormat(locale, { month: "short", timeZone: "UTC" });
 
   return (
-    <div className="overflow-x-auto pb-1">
+    <div ref={scroller} className="[scrollbar-width:thin] overflow-x-auto pb-1">
       <div className="inline-flex flex-col gap-1">
         <div className="flex gap-1 pl-6">
           {weeks.map((days, w) => {
@@ -282,7 +288,10 @@ function YearGrid({ from, to, cell }: GridProps) {
             const prev = w > 0 ? weeks[w - 1].find((d) => d >= from && d <= to)! : null;
             const showMonth = !prev || prev.slice(5, 7) !== first.slice(5, 7);
             return (
-              <span key={days[0]} className="text-muted relative h-3 w-3.5 shrink-0 text-[10px] leading-none">
+              <span
+                key={days[0]}
+                className="text-muted relative h-3 w-5 shrink-0 text-[10px] leading-none sm:w-3.5"
+              >
                 {showMonth && (
                   <span className="absolute left-0 whitespace-nowrap">
                     {monthFmt.format(fromIsoDate(first)).replace(".", "")}
@@ -293,17 +302,21 @@ function YearGrid({ from, to, cell }: GridProps) {
           })}
         </div>
         <div className="flex gap-1">
-          <div className="text-muted grid w-5 grid-rows-7 gap-1 text-[10px] leading-none">
+          <div className="text-muted bg-surface sticky left-0 z-1 grid w-5 grid-rows-7 gap-1 text-[10px] leading-none">
             {weekdaysMondayFirst(msg).map((d, i) => (
-              <span key={i} className="flex h-3.5 items-center">
+              <span key={i} className="flex h-5 items-center sm:h-3.5">
                 {i % 2 === 0 ? d : ""}
               </span>
             ))}
           </div>
           {weeks.map((days) => (
-            <div key={days[0]} className="grid grid-rows-7 gap-1">
+            <div
+              key={days[0]}
+              data-scroll-target={days.includes(lastDay) || undefined}
+              className="grid grid-rows-7 gap-1"
+            >
               {days.map((day) =>
-                day < from || day > to ? <span key={day} className="size-3.5" /> : cell(day),
+                day < from || day > to ? <span key={day} className="size-5 sm:size-3.5" /> : cell(day),
               )}
             </div>
           ))}
@@ -319,7 +332,7 @@ function MonthGrid({ from, to, cell }: GridProps) {
   const weeks = weekColumns(from, to);
 
   return (
-    <div className="inline-grid grid-cols-7 gap-1.5">
+    <div className="grid grid-cols-7 gap-1.5 sm:inline-grid">
       {weekdaysMondayFirst(msg).map((d, i) => (
         <span key={i} className="text-muted text-center text-xs">
           {d}
@@ -327,9 +340,7 @@ function MonthGrid({ from, to, cell }: GridProps) {
       ))}
       {weeks
         .flat()
-        .map((day) =>
-          day < from || day > to ? <span key={day} className="size-9 sm:size-11" /> : cell(day),
-        )}
+        .map((day) => (day < from || day > to ? <span key={day} className="sm:size-11" /> : cell(day)))}
     </div>
   );
 }

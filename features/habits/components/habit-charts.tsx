@@ -21,7 +21,7 @@ export function HabitCharts({ habits, today }: { habits: HabitDTO[]; today: stri
   if (withData.length === 0) return <EmptyState title={msg.noData} />;
 
   return (
-    <div className="grid gap-6 lg:grid-cols-2">
+    <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
       <ActivityHeatmap habits={withData} today={today} className="lg:col-span-2" />
       <MinutesPerDayChart habits={withData} today={today} className="lg:col-span-2" />
       <MinutesPerWeekChart habits={withData} today={today} />

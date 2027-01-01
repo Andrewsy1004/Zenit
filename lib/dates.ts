@@ -96,6 +96,13 @@ export function formatDay(value: string, locale = "es-CO"): string {
     .replace(".", "");
 }
 
+/** "2026-12-08" -> "mar" (día de la semana corto). */
+export function formatWeekday(value: string, locale = "es-CO"): string {
+  return new Intl.DateTimeFormat(locale, { weekday: "short", timeZone: "UTC" })
+    .format(fromIsoDate(value))
+    .replace(".", "");
+}
+
 /** Días del mes de una clave YYYY-MM. */
 export function daysInMonth(monthKey: string): number {
   const [y, m] = monthKey.split("-").map(Number);

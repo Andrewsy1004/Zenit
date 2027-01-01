@@ -25,7 +25,7 @@ export function TodayBoard({ habits, today }: { habits: HabitDTO[]; today: strin
       {active.length === 0 ? (
         <EmptyState title={msg.noActive} description={msg.emptyAction} />
       ) : (
-        <ul className="grid gap-4 lg:grid-cols-2">
+        <ul className="grid grid-cols-1 gap-4 lg:grid-cols-2">
           {active.map((habit) => (
             <li key={habit.id}>
               <TodayRow habit={habit} today={today} />
@@ -61,7 +61,7 @@ function TodayRow({ habit, today }: { habit: HabitDTO; today: string }) {
         <div className="min-w-0 flex-1">
           <Link
             href={`/habitos/${habit.id}`}
-            className="focus-visible:outline-ring block truncate font-semibold hover:underline focus-visible:outline-2"
+            className="focus-visible:outline-ring block font-semibold break-words hover:underline focus-visible:outline-2"
           >
             {habit.name}
           </Link>
@@ -91,10 +91,16 @@ function TodayRow({ habit, today }: { habit: HabitDTO; today: string }) {
             size="sm"
             variant={checkIn || restDay ? "secondary" : "primary"}
             onClick={() => setMode("today")}
+            className="h-10 flex-1 sm:h-8 sm:flex-none"
           >
             {checkIn ? msg.edit : `✓ ${msg.markDone}`}
           </Button>
-          <Button size="sm" variant="ghost" onClick={() => setMode("other")}>
+          <Button
+            size="sm"
+            variant="ghost"
+            onClick={() => setMode("other")}
+            className="h-10 flex-1 sm:h-8 sm:flex-none"
+          >
             {msg.addDay}
           </Button>
         </div>

@@ -20,7 +20,7 @@ type Props = {
 const WEEK = [1, 2, 3, 4, 5, 6, 0];
 
 const textareaClass = cn(
-  "min-h-20 w-full rounded-lg border border-border bg-surface px-3 py-2 text-sm",
+  "min-h-20 w-full rounded-lg border border-border bg-surface px-3 py-2 text-base sm:text-sm",
   "focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ring",
   "aria-invalid:border-danger",
 );

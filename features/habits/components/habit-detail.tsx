@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { useCallback, useState, useTransition } from "react";
 
 import { Button, Card, CardTitle } from "@/components/ui";
-import { addDays, cn, formatDate, useIntlLocale, useT } from "@/lib";
+import { addDays, cn, formatDate, formatMonth, formatWeekday, useIntlLocale, useT } from "@/lib";
 
 import { deleteHabit, setHabitArchived } from "../actions";
 import {
@@ -13,6 +13,7 @@ import {
   currentStreak,
   formatMinutes,
   formatSchedule,
+  groupByMonth,
   isScheduled,
   longestStreak,
   weekdaysMondayFirst,
@@ -22,8 +23,13 @@ import type { HabitCheckInDTO, HabitDTO } from "../types";
 
 import { CheckInForm } from "./check-in-form";
 import { HabitForm } from "./habit-form";
+import { useScrollToTarget } from "./use-scroll-to-target";
 
 const CALENDAR_WEEKS = 18;
+/** En móvil las acciones ocupan su propia fila, con borde y altura táctil. */
+const headerAction = "border-border h-10 border sm:h-8 sm:border-0";
+const HISTORY_INITIAL = 12;
+const HISTORY_STEP = 24;
 
 export function HabitDetail({ habit, today }: { habit: HabitDTO; today: string }) {
   const router = useRouter();
@@ -78,14 +84,26 @@ export function HabitDetail({ habit, today }: { habit: HabitDTO; today: string }
               {habit.targetMinutes ? ` · ${msg.target(habit.targetMinutes)}` : ""}
             </p>
           </div>
-          <div className="flex shrink-0 flex-wrap gap-1">
-            <Button size="sm" variant="ghost" onClick={() => setEditing(true)} disabled={pending}>
+          <div className="grid w-full auto-cols-fr grid-flow-col gap-2 sm:flex sm:w-auto sm:shrink-0 sm:gap-1">
+            <Button
+              size="sm"
+              variant="ghost"
+              onClick={() => setEditing(true)}
+              disabled={pending}
+              className={headerAction}
+            >
               {msg.edit}
             </Button>
-            <Button size="sm" variant="ghost" onClick={archive} disabled={pending}>
+            <Button size="sm" variant="ghost" onClick={archive} disabled={pending} className={headerAction}>
               {habit.archived ? msg.restore : msg.archive}
             </Button>
-            <Button size="sm" variant="ghost" onClick={remove} disabled={pending} className="text-danger">
+            <Button
+              size="sm"
+              variant="ghost"
+              onClick={remove}
+              disabled={pending}
+              className={cn(headerAction, "text-danger")}
+            >
               {t.common.delete}
             </Button>
           </div>
@@ -119,7 +137,7 @@ export function HabitDetail({ habit, today }: { habit: HabitDTO; today: string }
           // Al elegir un día (calendario o historial) el formulario queda a la vista.
           <div
             key={selected}
-            className="mt-4 scroll-mt-20"
+            className="mt-4 scroll-mt-20 scroll-mb-24"
             ref={(el) => el?.scrollIntoView({ block: "nearest", behavior: "smooth" })}
           >
             <p className="mb-2 text-sm font-medium">{formatDate(selected, locale)}</p>
@@ -138,7 +156,13 @@ export function HabitDetail({ habit, today }: { habit: HabitDTO; today: string }
 
       <Card>
         <CardTitle>{msg.history}</CardTitle>
-        <History checkIns={habit.checkIns} onSelect={setSelected} />
+        <History
+          checkIns={habit.checkIns}
+          color={habit.color}
+          target={habit.targetMinutes}
+          selected={selected}
+          onSelect={setSelected}
+        />
       </Card>
     </div>
   );
@@ -172,6 +196,7 @@ type CalendarProps = {
 function Calendar({ byDate, today, color, target, schedule, selected, onSelect }: CalendarProps) {
   const msg = useT().habits;
   const locale = useIntlLocale();
+  const scroller = useScrollToTarget<HTMLDivElement>(today);
   const first = addDays(weekStart(today), -7 * (CALENDAR_WEEKS - 1));
   const weeks = Array.from({ length: CALENDAR_WEEKS }, (_, w) =>
     Array.from({ length: 7 }, (_, d) => addDays(first, w * 7 + d)),
@@ -187,17 +212,21 @@ function Calendar({ byDate, today, color, target, schedule, selected, onSelect }
   };
 
   return (
-    <div className="mt-4 overflow-x-auto">
-      <div className="flex gap-1">
-        <div className="text-muted grid grid-rows-7 gap-1 pr-1 text-[10px] leading-none">
+    <div ref={scroller} className="mt-3 [scrollbar-width:thin] overflow-x-auto py-1 pr-1">
+      <div className="flex w-max gap-1">
+        <div className="text-muted bg-surface sticky left-0 z-1 grid grid-rows-7 gap-1 pr-1 text-[10px] leading-none">
           {weekdaysMondayFirst(msg).map((d, i) => (
-            <span key={i} className="flex size-4 items-center">
+            <span key={i} className="flex h-6 w-4 items-center sm:h-4">
               {d}
             </span>
           ))}
         </div>
         {weeks.map((days) => (
-          <div key={days[0]} className="grid grid-rows-7 gap-1">
+          <div
+            key={days[0]}
+            data-scroll-target={days[0] === weekStart(today) || undefined}
+            className="grid grid-rows-7 gap-1"
+          >
             {days.map((day) => {
               const c = byDate.get(day);
               const future = day > today;
@@ -213,7 +242,7 @@ function Calendar({ byDate, today, color, target, schedule, selected, onSelect }
                   aria-pressed={selected === day}
                   onClick={() => onSelect(day)}
                   className={cn(
-                    "border-border relative size-4 rounded-sm border transition disabled:invisible",
+                    "border-border relative size-6 rounded-sm border transition disabled:invisible sm:size-4",
                     "focus-visible:outline-ring focus-visible:outline-2 focus-visible:outline-offset-1",
                     rest && !c && "border-dashed opacity-60",
                     selected === day && "ring-foreground ring-2",
@@ -235,27 +264,113 @@ function Calendar({ byDate, today, color, target, schedule, selected, onSelect }
   );
 }
 
-function History({ checkIns, onSelect }: { checkIns: HabitCheckInDTO[]; onSelect: (date: string) => void }) {
+type HistoryProps = {
+  checkIns: HabitCheckInDTO[];
+  color: string;
+  target: number | null;
+  selected: string | null;
+  onSelect: (date: string) => void;
+};
+
+/** Registros agrupados por mes. Los totales son del mes completo aunque falten filas por mostrar. */
+function History({ checkIns, color, target, selected, onSelect }: HistoryProps) {
   const msg = useT().habits;
   const locale = useIntlLocale();
+  const [visible, setVisible] = useState(HISTORY_INITIAL);
   if (checkIns.length === 0) return <p className="text-muted mt-2 text-sm">{msg.noHistory}</p>;
+
+  const totals = new Map(groupByMonth(checkIns).map((g) => [g.month, g]));
   return (
-    <ul className="divide-border mt-2 max-h-96 divide-y overflow-y-auto text-sm">
-      {checkIns.map((c) => (
-        <li key={c.id}>
-          <button
-            type="button"
-            onClick={() => onSelect(c.date)}
-            className="hover:bg-background focus-visible:outline-ring flex w-full items-start gap-3 rounded px-1 py-2 text-left focus-visible:outline-2"
-          >
-            <div className="min-w-0 flex-1">
-              <p className="text-muted text-xs">{formatDate(c.date, locale)}</p>
-              {c.comment && <p className="break-words whitespace-pre-line">{c.comment}</p>}
+    <div className="mt-4 flex flex-col gap-6">
+      {groupByMonth(checkIns.slice(0, visible)).map(({ month, items }) => {
+        const total = totals.get(month);
+        return (
+          <section key={month} aria-labelledby={`history-${month}`}>
+            <div className="border-border flex items-baseline justify-between gap-3 border-b pb-2">
+              <h3 id={`history-${month}`} className="text-sm font-medium first-letter:uppercase">
+                {formatMonth(month, {}, locale)}
+              </h3>
+              {total && (
+                <p className="text-muted text-xs tabular-nums">
+                  {msg.days(total.items.length)} · {formatMinutes(total.minutes)}
+                </p>
+              )}
             </div>
-            <span className="font-medium whitespace-nowrap tabular-nums">{formatMinutes(c.minutes)}</span>
-          </button>
-        </li>
-      ))}
-    </ul>
+            <ul className="mt-3 grid gap-2 text-sm sm:grid-cols-2 lg:grid-cols-3">
+              {items.map((c) => (
+                <li key={c.id}>
+                  <button
+                    type="button"
+                    aria-pressed={selected === c.date}
+                    onClick={() => onSelect(c.date)}
+                    className={cn(
+                      "border-border hover:bg-background flex h-full w-full items-center gap-3 rounded-lg border p-2 text-left transition",
+                      "focus-visible:outline-ring focus-visible:outline-2 focus-visible:outline-offset-2",
+                      selected === c.date && "border-primary bg-background",
+                    )}
+                  >
+                    <span className="sr-only">{formatDate(c.date, locale)}</span>
+                    <span
+                      aria-hidden
+                      className="flex size-12 shrink-0 flex-col items-center justify-center gap-1 rounded-md leading-none"
+                      style={{ backgroundColor: `color-mix(in srgb, ${color} 20%, transparent)` }}
+                    >
+                      <span className="text-[11px] first-letter:uppercase">
+                        {formatWeekday(c.date, locale)}
+                      </span>
+                      <span className="text-base font-semibold tabular-nums">{Number(c.date.slice(8))}</span>
+                    </span>
+                    <span className="min-w-0 flex-1">
+                      {/* La nota completa se ve al abrir el día. */}
+                      <span
+                        className={cn(
+                          "line-clamp-2 break-words whitespace-pre-line",
+                          c.comment ? "font-medium" : "text-muted",
+                        )}
+                      >
+                        {c.comment || msg.charts.noNote}
+                      </span>
+                      <span className="text-muted mt-0.5 flex items-center gap-2 text-xs tabular-nums">
+                        {formatMinutes(c.minutes)}
+                        {target ? <TargetProgress minutes={c.minutes} target={target} color={color} /> : null}
+                      </span>
+                    </span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </section>
+        );
+      })}
+      {visible < checkIns.length && (
+        <Button
+          size="sm"
+          variant="secondary"
+          className="self-center"
+          onClick={() => setVisible((n) => n + HISTORY_STEP)}
+        >
+          {msg.showMore}
+        </Button>
+      )}
+    </div>
+  );
+}
+
+/** Objetivo cumplido = visto; si falta, barra con el avance. */
+function TargetProgress({ minutes, target, color }: { minutes: number; target: number; color: string }) {
+  if (minutes >= target) {
+    return (
+      <svg aria-hidden viewBox="0 0 16 16" className="text-income size-3.5" fill="none" stroke="currentColor">
+        <path d="m3.5 8.5 3 3 6-7" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+      </svg>
+    );
+  }
+  return (
+    <span aria-hidden className="bg-border h-1 w-16 overflow-hidden rounded-full">
+      <span
+        className="block h-full rounded-full"
+        style={{ backgroundColor: color, width: `${(minutes / target) * 100}%` }}
+      />
+    </span>
   );
 }

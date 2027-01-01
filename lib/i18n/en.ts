@@ -229,6 +229,7 @@ export const en = {
     completionHint: "Scheduled days with an entry in the last 30.",
     history: "History",
     noHistory: "No entries yet.",
+    showMore: "Show more",
     calendar: "Calendar",
     calendarHint: "Darker = more minutes that day.",
     charts: {

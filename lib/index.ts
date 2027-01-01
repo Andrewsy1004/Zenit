@@ -11,6 +11,7 @@ export {
   formatDate,
   formatDay,
   formatMonth,
+  formatWeekday,
   fromIsoDate,
   isIsoDate,
   monthRange,

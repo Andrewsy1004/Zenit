@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { isIsoDate, monthRange, monthsBetween, todayIso } from "./dates";
+import { formatWeekday, isIsoDate, monthRange, monthsBetween, todayIso } from "./dates";
 
 describe("dates", () => {
   it("valida fechas ISO reales", () => {
@@ -15,6 +15,13 @@ describe("dates", () => {
 
   it("lista meses entre dos fechas cruzando año", () => {
     expect(monthsBetween("2026-11-15", "2027-02-01")).toEqual(["2026-11", "2026-12", "2027-01", "2027-02"]);
+  });
+});
+
+describe("formatWeekday", () => {
+  it("usa el día UTC y quita el punto final", () => {
+    expect(formatWeekday("2026-12-31", "en-US")).toBe("Thu");
+    expect(formatWeekday("2026-12-31", "es-CO")).toBe("jue");
   });
 });
 
