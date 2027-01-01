@@ -368,6 +368,12 @@ export const es = {
     downloadPdf: "Descargar PDF",
     list: "Listado",
     amountHint: "Ej. 1.250.000",
+    pagination: {
+      label: "Páginas de movimientos",
+      previous: "Anterior",
+      next: "Siguiente",
+      range: (from: number, to: number, total: number) => `${from}–${to} de ${total}`,
+    },
     actions: "Acciones",
     filters: {
       toggle: "Filtros",

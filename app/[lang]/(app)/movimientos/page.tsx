@@ -5,12 +5,15 @@ import { Card, CardTitle, Skeleton } from "@/components/ui";
 import { getCategories, getCategoryGroups } from "@/features/categories/server";
 import {
   DownloadPdfButton,
+  pageHref,
+  parsePage,
   parseTransactionFilters,
   TransactionFilters,
   TransactionForm,
   TransactionList,
+  TransactionPagination,
 } from "@/features/transactions";
-import { getTransactions } from "@/features/transactions/server";
+import { getTransactionsPage } from "@/features/transactions/server";
 import { todayIso } from "@/lib";
 import { getT } from "@/lib/server";
 
@@ -27,14 +30,15 @@ export default async function TransactionsPage({ searchParams }: PageProps<"/[la
 }
 
 async function Transactions({ searchParams }: Pick<PageProps<"/[lang]/movimientos">, "searchParams">) {
-  const filters = parseTransactionFilters(await searchParams);
+  const params = await searchParams;
+  const filters = parseTransactionFilters(params);
   // Cache Components: `io()` marca que la hora actual (fecha por defecto del formulario) se lee por request.
   await io();
   const today = todayIso();
-  const [categories, groups, transactions, t] = await Promise.all([
+  const [categories, groups, { transactions, pagination }, t] = await Promise.all([
     getCategories(),
     getCategoryGroups(),
-    getTransactions(filters),
+    getTransactionsPage(filters, parsePage(params.page)),
     getT(),
   ]);
 
@@ -53,6 +57,11 @@ async function Transactions({ searchParams }: Pick<PageProps<"/[lang]/movimiento
           <DownloadPdfButton />
         </div>
         <TransactionList transactions={transactions} />
+        <TransactionPagination
+          pagination={pagination}
+          previousHref={pageHref("/movimientos", params, pagination.page - 1)}
+          nextHref={pageHref("/movimientos", params, pagination.page + 1)}
+        />
       </Card>
     </>
   );

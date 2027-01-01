@@ -5,17 +5,23 @@ import { cacheLife, cacheTag } from "next/cache";
 import { cacheTags, toIsoDate } from "@/lib";
 import { db, requireUser } from "@/lib/server";
 
+import { PAGE_SIZE, paginate, type Pagination } from "./pagination";
 import type { TransactionFilters } from "./schemas";
 import type { TransactionDTO } from "./types";
 import { buildTransactionWhere } from "./where";
 
-const PAGE_SIZE = 200;
 /** Tope del extracto PDF: alto para cubrir rangos largos sin generar documentos inmanejables. */
 export const EXPORT_LIMIT = 5000;
 
-export async function getTransactions(filters: TransactionFilters) {
+/** Una página de movimientos. Si `page` ya no existe, devuelve la última. */
+export async function getTransactionsPage(
+  filters: TransactionFilters,
+  page: number,
+): Promise<{ transactions: TransactionDTO[]; pagination: Pagination }> {
   const user = await requireUser();
-  return getTransactionsByUser(user.id, filters, PAGE_SIZE);
+  const pagination = paginate(await countTransactionsByUser(user.id, filters), page);
+  const skip = (pagination.page - 1) * PAGE_SIZE;
+  return { transactions: await getTransactionsByUser(user.id, filters, PAGE_SIZE, skip), pagination };
 }
 
 /** Movimientos para el extracto PDF: mismos filtros que la lista, con un tope mayor. */
@@ -23,10 +29,19 @@ export async function getTransactionsForExport(userId: string, filters: Transact
   return getTransactionsByUser(userId, filters, EXPORT_LIMIT);
 }
 
+async function countTransactionsByUser(userId: string, filters: TransactionFilters): Promise<number> {
+  "use cache";
+  cacheTag(cacheTags.transactions(userId));
+  cacheLife("hours");
+
+  return db.transaction.count({ where: buildTransactionWhere(userId, filters) });
+}
+
 async function getTransactionsByUser(
   userId: string,
   filters: TransactionFilters,
   take: number,
+  skip = 0,
 ): Promise<TransactionDTO[]> {
   "use cache";
   cacheTag(cacheTags.transactions(userId));
@@ -39,8 +54,10 @@ async function getTransactionsByUser(
         select: { id: true, name: true, color: true, groupId: true, group: { select: { name: true } } },
       },
     },
-    orderBy: [{ date: "desc" }, { createdAt: "desc" }],
+    // `id` desempata: sin orden total, una fila podría repetirse o faltar entre páginas.
+    orderBy: [{ date: "desc" }, { createdAt: "desc" }, { id: "desc" }],
     take,
+    skip,
   });
 
   return rows.map((row) => ({
